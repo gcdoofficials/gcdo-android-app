@@ -1,1 +1,220 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCDO | Gobir Community Development Organization</title>
+<style>
+:root {
+  --green: #08783e;
+  --dark: #10251a;
+  --light: #f3f8f4;
+  --white: #ffffff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: var(--dark);
+  background: var(--light);
+}
+header {
+  background: var(--white);
+  padding: 15px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  box-shadow: 0 2px 10px #00000010;
+}
+.brand { font-weight: bold; color: var(--green); font-size: 20px; }
+.brand small { display: block; color: #555; font-size: 10px; }
+nav { display: flex; gap: 15px; flex-wrap: wrap; }
+nav button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--dark);
+}
+nav button:hover { color: var(--green); }
+section { display: none; padding: 45px 6%; min-height: 65vh; }
+section.active { display: block; }
+.hero {
+  background: linear-gradient(120deg, #07552f, #119451);
+  color: white;
+  padding: 65px 7%;
+  border-radius: 16px;
+}
+.hero h1 { font-size: 35px; margin-bottom: 12px; }
+.hero p { line-height: 1.7; max-width: 600px; }
+.btn {
+  display: inline-block;
+  background: var(--green);
+  color: white;
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 8px 5px 0 0;
+}
+.hero .btn { background: white; color: var(--green); }
+h2 { color: var(--green); }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin-top: 25px;
+}
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000008;
+}
+.card h3 { color: var(--green); }
+form {
+  max-width: 550px;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+}
+input, textarea, select {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0 15px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 15px;
+}
+label { font-weight: bold; }
+.notice {
+  background: #fff5d8;
+  padding: 12px;
+  border-radius: 7px;
+  color: #664c00;
+  margin: 15px 0;
+}
+footer {
+  background: #10251a;
+  color: white;
+  padding: 30px 6%;
+  text-align: center;
+  line-height: 1.7;
+}
+@media(max-width:600px) {
+  header { justify-content: center; }
+  nav { justify-content: center; }
+  .hero h1 { font-size: 27px; }
+  section { padding: 30px 5%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    GCDO
+    <small>EMPOWER • INSPIRE • CHANGE</small>
+  </div>
+  <nav>
+    <button onclick="showPage('home')">Home</button>
+    <button onclick="showPage('about')">About</button>
+    <button onclick="showPage('projects')">Projects</button>
+    <button onclick="showPage('apply')">Join Us</button>
+    <button onclick="showPage('login')">Member Login</button>
+  </nav>
+</header>
+
+<section id="home" class="active">
+  <div class="hero">
+    <h1>Welcome to GCDO</h1>
+    <p>Gobir Community Development Organization is committed to empowering communities, inspiring positive change and supporting sustainable development.</p>
+    <button class="btn" onclick="showPage('about')">Learn About Us</button>
+    <button class="btn" onclick="showPage('apply')">Become a Member</button>
+  </div>
+  <h2>Our Mission</h2>
+  <p>To promote community development through education, empowerment, humanitarian service, peace and active community participation.</p>
+  <div class="cards">
+    <div class="card"><h3>Education</h3><p>Promoting learning and educational opportunities.</p></div>
+    <div class="card"><h3>Youth Empowerment</h3><p>Encouraging skills, innovation and leadership.</p></div>
+    <div class="card"><h3>Community Development</h3><p>Supporting sustainable progress in our communities.</p></div>
+  </div>
+</section>
+
+<section id="about">
+  <h2>About GCDO</h2>
+  <p>Gobir Community Development Organization (GCDO) is a community-based organization established in 2026.</p>
+  <p>Our aim is to contribute to the holistic development of Gobir communities through education, digital literacy, youth and women empowerment, humanitarian services, public health, environmental sustainability and community participation.</p>
+  <h2>Our Motto</h2>
+  <h3>Empower. Inspire. Change.</h3>
+</section>
+
+<section id="projects">
+  <h2>Our Projects & Activities</h2>
+  <p>Updates about our community projects and activities will be published here.</p>
+  <div class="card">
+    <h3>Upcoming Projects</h3>
+    <p>We are working towards initiatives that will support the development and empowerment of our communities.</p>
+  </div>
+</section>
+
+<section id="apply">
+  <h2>Membership Application</h2>
+  <p>Join GCDO and become part of our community development mission.</p>
+  <div class="notice">This is an initial website preview. Applications are not yet being submitted to our database.</div>
+  <form onsubmit="demo(event)">
+    <label>Full Name</label>
+    <input type="text" placeholder="Enter your full name" required>
+    <label>Email Address</label>
+    <input type="email" placeholder="Enter your email" required>
+    <label>Phone Number</label>
+    <input type="tel" placeholder="Enter your phone number" required>
+    <label>State</label>
+    <input type="text" placeholder="Enter your state" required>
+    <label>Local Government Area</label>
+    <input type="text" placeholder="Enter your LGA" required>
+    <label>Why do you want to join GCDO?</label>
+    <textarea rows="4" placeholder="Write a short statement"></textarea>
+    <button class="btn" type="submit">Submit Application</button>
+  </form>
+</section>
+
+<section id="login">
+  <h2>Member Login</h2>
+  <p>Access your GCDO membership account.</p>
+  <div class="notice">Member login will be connected to the secure authentication system in the next stage.</div>
+  <form onsubmit="demo(event)">
+    <label>Email or Phone Number</label>
+    <input type="text" placeholder="Email or phone number" required>
+    <label>Password</label>
+    <input type="password" placeholder="Enter password" required>
+    <button class="btn" type="submit">Login</button>
+  </form>
+</section>
+
+<footer>
+  <h3>Gobir Community Development Organization</h3>
+  <p>Empower • Inspire • Change</p>
+  <p>Working together for stronger communities.</p>
+  <small>© 2026 GCDO. All rights reserved.</small>
+</footer>
+
+<script>
+function showPage(page) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function demo(event) {
+  event.preventDefault();
+  alert("This is a preview. Database connection will be added in the next stage.");
+}
+</script>
+
+</body>
+</html>
+
