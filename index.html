@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08783e">
+<title>GCDO | Gobir Community Development Organization</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--green:#08783e;--dark:#10251a;--light:#f3f8f4;--white:#fff;--muted:#647067;--line:#dce7df;--red:#a32121;--gold:#8a6200}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--light);color:var(--dark);line-height:1.5}
+header{background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px #0001;padding:12px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--green);font-size:24px;letter-spacing:.5px}.brand small{display:block;color:#526157;font-size:10px;letter-spacing:1.3px}
+nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center}nav button,.navlink{border:0;background:transparent;padding:9px 10px;color:var(--dark);font-weight:700;cursor:pointer;border-radius:7px}
+nav button:hover,.navlink:hover{background:#e9f4ec;color:var(--green)}
+main{max-width:1200px;margin:auto;padding:24px 4% 50px}.page{display:none}.page.active{display:block}
+.hero{padding:54px 7%;border-radius:18px;background:linear-gradient(120deg,#064b2a,#119451);color:#fff}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 14px}.hero p{max-width:720px;font-size:17px}
+h2,h3{color:var(--green)}h2{margin-top:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin:18px 0}
+.card{background:#fff;padding:19px;border-radius:12px;border:1px solid var(--line);box-shadow:0 3px 12px #00000008;margin:12px 0}
+.card h3{margin:0 0 8px}.muted,.small{color:var(--muted);font-size:13px}.btn{display:inline-block;border:0;border-radius:7px;background:var(--green);color:#fff;padding:11px 16px;font-weight:700;cursor:pointer;margin:5px 5px 5px 0}.btn.secondary{background:#e8f2eb;color:var(--green)}.btn.danger{background:var(--red)}.btn:disabled{opacity:.55;cursor:not-allowed}
+form{background:#fff;padding:20px;border:1px solid var(--line);border-radius:12px;max-width:760px;margin:12px 0}
+label{font-weight:700;font-size:14px;display:block;margin:10px 0 4px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd8ce;border-radius:7px;font:inherit;background:#fff;margin:3px 0 8px}textarea{min-height:95px;resize:vertical}input[type=file]{padding:8px}input[type=checkbox]{width:auto}
+.notice{background:#fff5d9;border-left:4px solid #d6a323;padding:12px;border-radius:6px;margin:12px 0}.message{padding:12px;border-radius:7px;background:#e2f4e8;color:#07552f;margin:12px 0;display:none;white-space:pre-wrap}.message.error{background:#ffe7e7;color:#9b1515}
+.hidden{display:none!important}.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#edf0ed;font-size:12px;font-weight:700}.badge.active,.badge.approved{background:#d8f4df;color:#07552f}.badge.pending,.badge.under-review{background:#fff0c8;color:#745000}.badge.rejected,.badge.expelled{background:#ffe0e0;color:#9b1515}.badge.suspended{background:#ffe6d4;color:#8a3900}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tabs button{border:1px solid var(--line);background:#fff;color:var(--dark);padding:9px 12px;border-radius:7px;font-weight:700;cursor:pointer}.tabs button.active{background:var(--green);color:#fff}
+.panel{display:none}.panel.active{display:block}.table-wrap{overflow-x:auto;margin:12px 0}table{width:100%;border-collapse:collapse;background:#fff;min-width:650px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top}th{background:#edf5ef;color:#17482c}
+footer{background:var(--dark);color:#fff;text-align:center;padding:28px 5%;line-height:1.8}footer p{margin:4px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.photo{width:110px;height:140px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+#busy{position:fixed;inset:auto 12px 12px auto;background:#10251a;color:#fff;padding:10px 14px;border-radius:8px;z-index:50;display:none}
+@media(max-width:650px){header{justify-content:center}nav{justify-content:center}nav button{padding:8px 7px;font-size:12px}.hero{padding:35px 7%}main{padding:18px 4%}form{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">GCDO<small>EMPOWER • INSPIRE • CHANGE</small></div>
+ <nav>
+  <button onclick="showPage('home')">Home</button>
+  <button onclick="showPage('about')">About</button>
+  <button onclick="showPage('programmes');loadPublicProgrammes()">Programmes</button>
+  <button onclick="showPage('donate');loadBankDetails()">Donate</button>
+  <button onclick="showPage('volunteerPublic')">Volunteer</button>
+  <button onclick="showPage('contact')">Contact</button>
+  <button id="registerNav" onclick="showPage('register')">Register</button>
+  <button id="loginNav" onclick="showPage('login')">Login</button>
+  <button id="memberNav" class="hidden" onclick="openMember()">My Dashboard</button>
+  <button id="adminNav" class="hidden" onclick="openAdmin()">Administration</button>
+  <button id="logoutNav" class="hidden" onclick="logout()">Logout</button>
+ </nav>
+</header>
+
+<main>
+<section id="home" class="page active">
+ <div class="hero">
+  <h1>Welcome to GCDO</h1>
+  <p>Gobir Community Development Organization works to empower communities, inspire positive change and support sustainable development.</p>
+  <button class="btn" style="background:#fff;color:#08783e" onclick="showPage('about')">Learn About Us</button>
+  <button class="btn" style="background:#fff;color:#08783e" onclick="showPage('register')">Become a Member</button>
+ </div>
+ <h2>Our Focus Areas</h2>
+ <div class="grid">
+  <div class="card"><h3>Education</h3><p>Learning opportunities and digital literacy.</p></div>
+  <div class="card"><h3>Youth & Women Empowerment</h3><p>Skills, participation, innovation and leadership.</p></div>
+  <div class="card"><h3>Community Development</h3><p>Community-led initiatives and sustainable progress.</p></div>
+  <div class="card"><h3>Humanitarian Service</h3><p>Promoting wellbeing, public health and support for vulnerable people.</p></div>
+ </div>
+ <h2>Latest Announcements</h2><div id="publicAnnouncements" class="grid"><p class="muted">Loading announcements…</p></div>
+</section>
+
+<section id="about" class="page">
+ <h2>About GCDO</h2>
+ <div class="card">
+  <p>Gobir Community Development Organization (GCDO) is a community-based organization established in 2026.</p>
+  <p>Our aim is to contribute to the holistic development of Gobir communities through peace, education, security awareness and public safety, humanitarian service, youth empowerment, innovation and community participation.</p>
+  <h3>Our Motto</h3><p><strong>Empower • Inspire • Change</strong></p>
+ </div>
+</section>
+
+<section id="programmes" class="page">
+ <h2>Programmes, Projects & Activities</h2>
+ <p>Public updates published by GCDO.</p><div id="publicProgrammes" class="grid">Loading…</div>
+</section>
+
+<section id="donate" class="page">
+ <h2>Support GCDO</h2>
+ <p>Anyone may support the organization. Donations are confirmed manually after bank transfer and receipt review.</p>
+ <div id="bankDetails" class="card">Loading official bank details…</div>
+ <div id="donateMessage" class="message"></div>
+ <form id="donationForm">
+  <label>Your name (optional)</label><input id="donorName" maxlength="120">
+  <label>Phone number</label><input id="donorPhone" required maxlength="30">
+  <label>Email (optional)</label><input id="donorEmail" type="email">
+  <label>Donation amount (₦)</label><input id="donorAmount" type="number" min="1" step="0.01" required>
+  <label>Transfer date</label><input id="donorDate" type="date" required>
+  <label>Payment reference</label><input id="donorReference" maxlength="120">
+  <label>Transfer receipt (JPG, PNG, WebP or PDF; max 2MB)</label><input id="donorReceipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+  <button class="btn">Submit donation receipt</button>
+  <p class="small">Submitting a receipt does not mean the donation has been verified. GCDO will review it.</p>
+ </form>
+</section>
+
+<section id="volunteerPublic" class="page">
+ <h2>Become a GCDO Volunteer</h2>
+ <p>Non-members may also apply. Applications are reviewed by GCDO administrators. A Volunteer ID is assigned only after approval.</p>
+ <div id="publicVolunteerMessage" class="message"></div>
+ <form id="publicVolunteerForm">
+  <label>Full name</label><input id="pvName" required maxlength="120">
+  <label>Phone</label><input id="pvPhone" required maxlength="30">
+  <label>Email (optional)</label><input id="pvEmail" type="email">
+  <label>Community</label><input id="pvCommunity" required maxlength="150">
+  <label>Skills</label><textarea id="pvSkills" required></textarea>
+  <label>Interests</label><textarea id="pvInterests"></textarea>
+  <label>Why do you want to volunteer?</label><textarea id="pvReason" required></textarea>
+  <label>Photograph (optional; max 2MB after processing)</label><input id="pvPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+  <button class="btn">Submit volunteer application</button>
+ </form>
+</section>
+
+<section id="contact" class="page">
+ <h2>Contact & Enquiries</h2><p>Send a message to the GCDO administration.</p>
+ <div id="contactMessage" class="message"></div>
+ <form id="contactForm">
+  <label>Full name</label><input id="contactName" required maxlength="120">
+  <label>Phone</label><input id="contactPhone" required maxlength="30">
+  <label>Email (optional)</label><input id="contactEmail" type="email">
+  <label>Subject</label><input id="contactSubject" required maxlength="180">
+  <label>Message</label><textarea id="contactBody" required maxlength="5000"></textarea>
+  <button class="btn">Send enquiry</button>
+ </form>
+</section>
+
+<section id="register" class="page">
+ <h2>Create your GCDO account</h2><p>Register an account before submitting a membership application.</p>
+ <div id="registerMessage" class="message"></div>
+ <form id="registerForm">
+  <label>Full name</label><input id="regName" required maxlength="120">
+  <label>Phone number</label><input id="regPhone" required maxlength="30">
+  <label>Email address</label><input id="regEmail" type="email" required>
+  <label>Password (at least 8 characters)</label><input id="regPassword" type="password" minlength="8" required>
+  <button class="btn">Create account</button>
+ </form>
+</section>
+
+<section id="login" class="page">
+ <h2>Account login</h2><div id="loginMessage" class="message"></div>
+ <form id="loginForm">
+  <label>Email address</label><input id="loginEmail" type="email" required>
+  <label>Password</label><input id="loginPassword" type="password" required>
+  <button class="btn">Login</button>
+ </form>
+</section>
+
+<section id="member" class="page">
+ <h2>Member Dashboard</h2><p>Welcome, <strong id="memberName">Member</strong></p>
+ <div id="memberMessage" class="message"></div>
+ <div class="tabs" id="memberTabs">
+  <button class="active" data-panel="m-membership">Membership</button>
+  <button data-panel="m-card">Digital Card</button>
+  <button data-panel="m-profile">My Profile</button>
+  <button data-panel="m-directory">Directory</button>
+  <button data-panel="m-notifications">Notifications</button>
+  <button data-panel="m-payments">Payments</button>
+  <button data-panel="m-volunteer">Volunteer</button>
+  <button data-panel="m-assignments">Assignments</button>
+  <button data-panel="m-certificates">Certificates</button>
+ </div>
+ <div id="m-membership" class="panel active">
+  <div class="card"><h3>Membership application</h3><p>Status: <span id="memberStatus" class="badge">Not submitted</span></p><p>Membership ID: <strong id="memberID">Not issued</strong></p><p id="memberCommunity"></p><p id="memberAdminNote"></p></div>
+  <form id="applicationForm">
+   <h3>Apply for membership</h3><p class="notice">A passport photograph is required. Your membership ID will be assigned by an administrator after approval.</p>
+   <label>Community</label><input id="appCommunity" required maxlength="150">
+   <label>Passport photograph (JPG/PNG/WebP; max 2MB)</label><input id="memberPhoto" type="file" accept="image/jpeg,image/png,image/webp" required>
+   <button class="btn">Submit membership application</button>
+  </form>
+ </div>
+ <div id="m-card" class="panel"><div id="digitalCard" class="card">Your digital membership card will appear here after approval.</div></div>
+ <div id="m-profile" class="panel">
+  <div id="profileDetails" class="card">Loading profile…</div>
+  <form id="profileRequestForm"><h3>Request a profile change</h3><p class="small">Changes take effect only after administrator approval. Leave fields blank if unchanged.</p>
+   <label>Full name</label><input id="prName" maxlength="120">
+   <label>Phone</label><input id="prPhone" maxlength="30">
+   <label>Email</label><input id="prEmail" type="email">
+   <label>Community</label><input id="prCommunity" maxlength="150">
+   <label>New passport photograph (optional)</label><input id="prPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+   <button class="btn">Submit change request</button>
+  </form><div id="profileRequests"></div>
+ </div>
+ <div id="m-directory" class="panel"><h3>Members directory</h3><button class="btn secondary" onclick="loadDirectory()">Refresh directory</button><div id="directoryTable"></div></div>
+ <div id="m-notifications" class="panel"><h3>Notifications</h3><div id="notificationsList"></div></div>
+ <div id="m-payments" class="panel">
+  <h3>Make a payment</h3><div id="memberBankDetails" class="card"></div>
+  <form id="paymentForm">
+   <label>Payment type</label><select id="paymentType"><option value="membership_dues">Membership dues</option><option value="donation">Donation</option><option value="special_contribution">Special contribution</option><option value="other">Other payment</option></select>
+   <label>Amount (₦)</label><input id="paymentAmount" type="number" min="1" step="0.01" required>
+   <label>Transfer date</label><input id="paymentDate" type="date" required>
+   <label>Payment reference</label><input id="paymentReference" maxlength="120">
+   <label>Phone number for confirmation</label><input id="paymentPhone" required maxlength="30">
+   <label>Receipt (max 2MB)</label><input id="paymentReceipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+   <button class="btn">Submit payment receipt</button>
+  </form><div id="paymentHistory"></div>
+ </div>
+ <div id="m-volunteer" class="panel"><h3>Volunteer opportunities</h3><div id="volunteerStatus" class="card"></div>
+  <form id="volunteerForm"><label>Full name</label><input id="volName" required maxlength="120"><label>Phone</label><input id="volPhone" required maxlength="30"><label>Email</label><input id="volEmail" type="email" required><label>Community</label><input id="volCommunity" required maxlength="150"><label>Skills</label><textarea id="volSkills" required></textarea><label>Interests</label><textarea id="volInterests"></textarea><label>Why do you want to volunteer?</label><textarea id="volReason" required></textarea><label>Photograph (optional)</label><input id="volPhoto" type="file" accept="image/jpeg,image/png,image/webp"><button class="btn">Apply to volunteer</button></form>
+ </div>
+ <div id="m-assignments" class="panel"><h3>My volunteer assignments</h3><div id="myAssignments"></div><h3>Participation history</h3><div id="myParticipation"></div></div>
+ <div id="m-certificates" class="panel"><h3>My certificates</h3><div id="myCertificates"></div></div>
+</section>
+
+<section id="admin" class="page">
+ <h2>GCDO Administration</h2><p class="muted">Restricted to authorised GCDO administrators.</p><div id="adminMessage" class="message"></div>
+ <div class="tabs" id="adminTabs">
+  <button class="active" data-panel="a-overview">Overview</button>
+  <button data-panel="a-members">Membership</button>
+  <button data-panel="a-status">Member status</button>
+  <button data-panel="a-profiles">Profile requests</button>
+  <button data-panel="a-announcements">Announcements</button>
+  <button data-panel="a-finance">Finance</button>
+  <button data-panel="a-donations">Donations</button>
+  <button data-panel="a-programmes">Programmes</button>
+  <button data-panel="a-contact">Enquiries</button>
+  <button data-panel="a-volunteers">Volunteers</button>
+  <button data-panel="a-assign">Assignments</button>
+  <button data-panel="a-certificates">Certificates</button>
+  <button data-panel="a-settings">Bank settings</button>
+ </div>
+ <div id="a-overview" class="panel active"><div class="grid" id="adminStats"></div><button class="btn secondary" onclick="loadAdminOverview()">Refresh overview</button></div>
+ <div id="a-members" class="panel"><h3>Membership applications</h3><button class="btn secondary" onclick="loadAdminMembers()">Refresh</button><div id="adminMembers"></div></div>
+ <div id="a-status" class="panel"><h3>Change member status</h3><div id="statusMemberList"></div></div>
+ <div id="a-profiles" class="panel"><h3>Profile change requests</h3><div id="adminProfileRequests"></div></div>
+ <div id="a-announcements" class="panel"><h3>Publish announcement</h3>
+  <form id="announcementForm"><label>Title</label><input id="annTitle" required maxlength="180"><label>Message</label><textarea id="annBody" required></textarea><label><input id="annPublish" type="checkbox" checked> Publish immediately</label><button class="btn">Save announcement</button></form><div id="adminAnnouncements"></div>
+ </div>
+ <div id="a-finance" class="panel"><h3>Payment submissions</h3><div id="adminPayments"></div></div>
+ <div id="a-donations" class="panel"><h3>Donation submissions</h3><div id="adminDonations"></div></div>
+ <div id="a-programmes" class="panel"><h3>Create project / programme</h3>
+  <form id="projectForm"><label>Title</label><input id="projectTitle" required><label>Summary</label><textarea id="projectSummary"></textarea><label>Description</label><textarea id="projectDescription"></textarea><label>Status</label><select id="projectStatus"><option>planned</option><option>ongoing</option><option>completed</option></select><label>Start date</label><input id="projectStart" type="date"><label>End date</label><input id="projectEnd" type="date"><label><input id="projectPublish" type="checkbox" checked> Publish</label><button class="btn">Save project</button></form>
+  <h3>Published projects</h3><div id="adminProjects"></div>
+  <form id="updateForm"><h3>Add programme update</h3><label>Project</label><select id="updateProject"></select><label>Update title</label><input id="updateTitle" required><label>Description</label><textarea id="updateDescription" required></textarea><button class="btn">Publish update</button></form>
+ </div>
+ <div id="a-contact" class="panel"><h3>Contact enquiries</h3><div id="adminContacts"></div></div>
+ <div id="a-volunteers" class="panel"><h3>Volunteer applications</h3><div id="adminVolunteerApps"></div><h3>Approved volunteers</h3><div id="adminVolunteers"></div></div>
+ <div id="a-assign" class="panel"><h3>Assign volunteer to programme</h3>
+  <form id="assignmentForm"><label>Volunteer</label><select id="assignVolunteer" required></select><label>Project</label><select id="assignProject"></select><label>Team name</label><input id="assignTeam"><label>Team role</label><input id="assignRole" placeholder="e.g. Team leader / Member"><label>Location</label><input id="assignLocation" required><label>Instructions</label><textarea id="assignInstructions"></textarea><label>Start</label><input id="assignStart" type="datetime-local" required><label>End</label><input id="assignEnd" type="datetime-local"><button class="btn">Create assignment</button></form>
+  <h3>Assignments & attendance</h3><div id="adminAssignments"></div>
+ </div>
+ <div id="a-certificates" class="panel"><h3>Issue certificate</h3>
+  <form id="certificateForm"><label>Recipient name</label><input id="certName" required><label>Recipient type</label><select id="certRecipientType"><option value="member">Member</option><option value="volunteer">Volunteer</option><option value="other">Other recipient</option></select><label>Member user ID (if member)</label><input id="certMemberId"><label>Volunteer record ID (if volunteer)</label><input id="certVolunteerId"><label>Certificate type</label><select id="certType"><option value="participation">Participation</option><option value="training">Training / Workshop</option><option value="recognition">Recognition</option><option value="appreciation">Appreciation</option></select><label>Programme / training title</label><input id="certProgramme" required><label>Issue date</label><input id="certDate" type="date" required><label>Unique certificate number</label><input id="certNumber" required><button class="btn">Generate and issue PDF certificate</button></form><div id="adminCertificates"></div>
+ </div>
+ <div id="a-settings" class="panel"><h3>Official organization bank details</h3><div id="settingsMessage" class="message"></div>
+  <form id="settingsForm"><label>Organization name</label><input id="setOrg" required><label>Bank</label><input id="setBank" required><label>Account name</label><input id="setAccountName" required><label>Account number</label><input id="setAccountNumber" required><label>Official phone</label><input id="setPhone"><label>Official email</label><input id="setEmail" type="email"><label>Official address</label><textarea id="setAddress"></textarea><button class="btn">Save bank details</button></form>
+ </div>
+</section>
+
+<section id="verify" class="page"><h2>GCDO Verification</h2><div id="verificationResult" class="card">Checking verification…</div></section>
+</main>
+<footer><h3 style="color:white">Gobir Community Development Organization</h3><p>Empower • Inspire • Change</p><p>Working together for stronger communities.</p><small>© 2026 GCDO. All rights reserved.</small></footer>
+<div id="busy">Please wait…</div>
+
+<script>
+const SUPABASE_URL="https://vchsqgruaosfrljfbplt.supabase.co";
+const SUPABASE_KEY="sb_publishable_aleTa6fzGWiViVfH_lurcQ_pvZv0LCR";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,isAdmin=false,currentApp=null,currentCard=null,bankSettings=null;
+const $=id=>document.getElementById(id);
+function showPage(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$(id)?.classList.add("active");window.scrollTo(0,0)}
+function msg(id,text,error=false){const el=$(id);if(!el)return;el.textContent=text;el.classList.toggle("error",error);el.style.display="block"}
+function clearMsg(id){if($(id))$(id).style.display="none"}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function badge(s){let x=String(s||"pending").toLowerCase().replaceAll(" ","-");return `<span class="badge ${esc(x)}">${esc(s||"pending")}</span>`}
+function busy(on){$("busy").style.display=on?"block":"none"}
+function fileExt(f){return (f.name.split(".").pop()||"jpg").toLowerCase()}
+async function compressPhoto(file){
+ if(!file)return null;if(file.size>8*1024*1024)throw Error("Please choose a photo smaller than 8MB before processing.");
+ const img=await createImageBitmap(file),w=413,h=531,canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+ const scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;
+ const ctx=canvas.getContext("2d");ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.82));if(!blob)throw Error("Could not process photograph.");
+ if(blob.size>2*1024*1024)throw Error("Processed photograph exceeds 2MB. Please choose a smaller photo.");
+ return new File([blob],"passport.jpg",{type:"image/jpeg"});
+}
+async function uploadFile(bucket,path,file){const {error}=await db.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return path}
+async function signed(bucket,path,seconds=1800){if(!path)return null;const {data,error}=await db.storage.from(bucket).createSignedUrl(path,seconds);if(error)throw error;return data.signedUrl}
+async function checkAdmin(){if(!currentUser)return false;const {data,error}=await db.rpc("is_gcdo_admin");return !error&&data===true}
+async function updateNav(){
+ const logged=!!currentUser;isAdmin=await checkAdmin();
+ $("memberNav").classList.toggle("hidden",!logged);$("logoutNav").classList.toggle("hidden",!logged);
+ $("registerNav").classList.toggle("hidden",logged);$("loginNav").classList.toggle("hidden",logged);$("adminNav").classList.toggle("hidden",!isAdmin);
+}
+async function boot(){
+ const {data}=await db.auth.getSession();currentUser=data.session?.user||null;await updateNav();
+ await loadPublicAnnouncements();await loadBankDetails();
+ const params=new URLSearchParams(location.search),type=params.get("verify"),code=params.get("code");
+ if(type&&code){showPage("verify");await verifyCode(type,code)}
+}
+db.auth.onAuthStateChange((_e,s)=>{currentUser=s?.user||null;setTimeout(updateNav,0)});
+function openMember(){if(!currentUser)return showPage("login");showPage("member");loadMemberAll()}
+async function openAdmin(){if(!currentUser)return showPage("login");if(!(await checkAdmin()))return alert("Administrator access only.");showPage("admin");loadAdminAll()}
+document.querySelectorAll("#memberTabs button").forEach(b=>b.addEventListener("click",()=>activateTab("member",b)));
+document.querySelectorAll("#adminTabs button").forEach(b=>b.addEventListener("click",()=>activateTab("admin",b)));
+function activateTab(root,b){$(root+"Tabs").querySelectorAll("button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("#"+root+" .panel").forEach(x=>x.classList.remove("active"));$(b.dataset.panel).classList.add("active")}
+async function logout(){await db.auth.signOut();currentUser=null;isAdmin=false;await updateNav();showPage("home")}
+$("registerForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;busy(true);try{
+ const full_name=$("regName").value.trim(),phone=$("regPhone").value.trim(),email=$("regEmail").value.trim(),password=$("regPassword").value;
+ const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,phone},emailRedirectTo:location.origin+location.pathname}});
+ if(error)throw error;
+ if(data.session){currentUser=data.user;await updateNav();msg("registerMessage","Account created. You can now submit your membership application.");openMember()}
+ else msg("registerMessage","Account created. Please confirm your email using the link sent to your inbox, then log in.");
+ e.target.reset();
+ }catch(x){msg("registerMessage",x.message,true)}finally{b.disabled=false;busy(false)}});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;busy(true);try{
+ const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;
+ currentUser=data.user;await updateNav();e.target.reset();if(isAdmin)openAdmin();else openMember();
+ }catch(x){msg("loginMessage",x.message,true)}finally{b.disabled=false;busy(false)}});
+async function loadMemberAll(){if(!currentUser)return; $("memberName").textContent=currentUser.user_metadata?.full_name||currentUser.email;await Promise.allSettled([loadMemberApplication(),loadProfile(),loadNotifications(),loadMemberPayments(),loadVolunteerStatus(),loadAssignments(),loadCertificates(),loadBankDetails("memberBankDetails")])}
+async function loadMemberApplication(){
+ const {data,error}=await db.from("membership_applications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(1);
+ if(error){msg("memberMessage",error.message,true);return}
+ currentApp=data?.[0]||null;
+ if(!currentApp){$("memberStatus").textContent="Not submitted";$("memberID").textContent="Not issued";$("applicationForm").classList.remove("hidden");$("digitalCard").textContent="Submit an application and receive approval to get your digital card.";return}
+ $("memberStatus").outerHTML=`<span id="memberStatus" class="badge">${esc(currentApp.status)}</span>`;$("memberID").textContent=currentApp.membership_id||"Not issued";$("memberCommunity").textContent="Community: "+(currentApp.community||"");
+ $("memberAdminNote").textContent=currentApp.admin_note?"Administrator note: "+currentApp.admin_note:"";
+ $("applicationForm").classList.add("hidden");
+ const {data:cards}=await db.from("membership_cards").select("*").eq("application_id",currentApp.id).limit(1);currentCard=cards?.[0]||null;
+ if(currentCard)await renderMemberCard();
+}
+async function renderMemberCard(){
+ const photoPath=currentApp?.photo_path||null;let photo="";
+ try{if(photoPath)photo=await signed("member-photo",photoPath)}catch{}
+ const qrURL=location.origin+location.pathname+"?verify=membership&code="+encodeURIComponent(currentCard.membership_number);
+ $("digitalCard").innerHTML=`<div class="two"><div class="card" style="border:2px solid #08783e"><h3>GCDO MEMBERSHIP CARD</h3>${photo?`<img class="photo" src="${photo}" alt="Member photograph">`:""}<h2>${esc(currentApp.full_name)}</h2><p><b>Membership ID:</b> ${esc(currentCard.membership_number)}</p><p><b>Status:</b> ${badge(currentCard.member_status)}</p><small>Valid while membership status remains Active.</small></div><div class="card"><h3>GCDO</h3><p>Empower • Inspire • Change</p><p>Community development through education, empowerment and humanitarian service.</p><div id="memberQR"></div><p class="small">Scan to verify this membership.</p></div></div>`;
+ if(window.QRCode)new QRCode($("memberQR"),{text:qrURL,width:115,height:115});
+}
+$("applicationForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return showPage("login");const b=e.submitter;b.disabled=true;busy(true);try{
+ const f=$("memberPhoto").files[0];if(!f)throw Error("Passport photograph is required.");const processed=await compressPhoto(f),path=currentUser.id+"/"+Date.now()+"-passport.jpg";await uploadFile("member-photo",path,processed);
+ const {error}=await db.from("membership_applications").insert({user_id:currentUser.id,full_name:currentUser.user_metadata?.full_name||"",phone:currentUser.user_metadata?.phone||"",email:currentUser.email,community:$("appCommunity").value.trim(),photo_path:path,status:"pending"});
+ if(error)throw error;e.target.reset();msg("memberMessage","Your membership application has been submitted for review.");await loadMemberApplication();
+ }catch(x){msg("memberMessage",x.message,true)}finally{b.disabled=false;busy(false)}});
+async function loadProfile(){
+ const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+ if(error){$("profileDetails").textContent=error.message;return}
+ $("profileDetails").innerHTML=data?`<h3>Current profile</h3><p><b>Name:</b> ${esc(data.full_name)}</p><p><b>Phone:</b> ${esc(data.phone)}</p><p><b>Email:</b> ${esc(data.email||currentUser.email)}</p><p><b>Community:</b> ${esc(data.community)}</p>`:"No profile record yet. A profile is created when your membership is approved.";
+ const {data:req}=await db.from("member_profile_change_requests").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ $("profileRequests").innerHTML=(req||[]).map(r=>`<div class="card"><b>${badge(r.status)}</b><p>${esc(JSON.stringify(r.proposed_changes))}</p><p>${esc(r.admin_note||"")}</p></div>`).join("")||"<p class='muted'>No profile-change requests.</p>";
+}
+$("profileRequestForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;busy(true);try{
+ const changes={};for(const [k,id] of Object.entries({full_name:"prName",phone:"prPhone",email:"prEmail",community:"prCommunity"})){const v=$(id).value.trim();if(v)changes[k]=v}
+ const f=$("prPhoto").files[0];if(f){const p=await compressPhoto(f),path=currentUser.id+"/"+Date.now()+"-profile.jpg";await uploadFile("member-photo",path,p);changes.photo_path=path}
+ if(!Object.keys(changes).length)throw Error("Enter at least one change.");
+ const {error}=await db.from("member_profile_change_requests").insert({user_id:currentUser.id,proposed_changes:changes,status:"pending"});if(error)throw error;e.target.reset();msg("memberMessage","Profile change request submitted for administrator review.");await loadProfile();
+ }catch(x){msg("memberMessage",x.message,true)}finally{b.disabled=false;busy(false)}});
+async function loadDirectory(){const {data,error}=await db.rpc("get_gcdo_members_directory");if(error){$("directoryTable").textContent=error.message;return}
+ $("directoryTable").innerHTML=table(["Name","Membership ID","Community","Status"],(data||[]).map(x=>[esc(x.full_name),esc(x.membership_id),esc(x.community),badge(x.member_status)]))}
+async function loadNotifications(){const {data,error}=await db.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);if(error){$("notificationsList").textContent=error.message;return}
+ $("notificationsList").innerHTML=(data||[]).map(n=>`<div class="card"><b>${esc(n.title)}</b> ${n.is_read?"":badge("Unread")}<p>${esc(n.message)}</p><small>${new Date(n.created_at).toLocaleString()}</small>${!n.is_read?`<button class="btn secondary" onclick="markRead('${n.id}')">Mark read</button>`:""}</div>`).join("")||"<p>No notifications.</p>"}
+async function markRead(id){const {error}=await db.from("notifications").update({is_read:true}).eq("id",id).eq("user_id",currentUser.id);if(error)msg("memberMessage",error.message,true);await loadNotifications()}
+async function loadBankDetails(target="bankDetails"){const {data,error}=await db.from("organization_settings").select("*").eq("setting_key","main").maybeSingle();if(error){$(target).textContent="Bank details unavailable.";return}bankSettings=data;if(!data){$(target).textContent="Bank details have not been configured.";return}
+ $(target).innerHTML=`<h3>Official GCDO bank account</h3><p><b>Bank:</b> ${esc(data.bank_name)}</p><p><b>Account name:</b> ${esc(data.account_name)}</p><p><b>Account number:</b> <strong>${esc(data.account_number)}</strong></p><p><b>Official phone:</b> ${esc(data.official_phone)}</p><p class="small">Please confirm the account name before transferring.</p>`}
+async function submitPayment({isDonation=false,form,receipt,amount,phone,paymentType,date,reference,name,email,messageId}){
+ const file=$(receipt).files[0];if(!file)throw Error("Please attach the transfer receipt.");if(file.size>2*1024*1024)throw Error("Receipt must not exceed 2MB.");
+ const ext=fileExt(file),path=(isDonation?"public-donations/":"")+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+ await uploadFile("gcdo-receipts",path,file);
+ const row={user_id:isDonation?null:currentUser.id,donor_name:name||null,phone,email:email||null,payment_type:paymentType||"donation",amount:Number(amount),transfer_date:date,payment_reference:reference||null,receipt_path:path,status:"pending"};
+ const {error}=await db.from("payment_submissions").insert(row);if(error)throw error;$(form).reset();msg(messageId,"Receipt submitted. It is pending manual verification by GCDO.");}
+$("donationForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;busy(true);try{await submitPayment({isDonation:true,form:"donationForm",receipt:"donorReceipt",amount:$("donorAmount").value,phone:$("donorPhone").value.trim(),date:$("donorDate").value,reference:$("donorReference").value,name:$("donorName").value,email:$("donorEmail").value,messageId:"donateMessage"})}catch(x){msg("donateMessage",x.message,true)}finally{b.disabled=false;busy(false)}});
+$("paymentForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;busy(true);try{await submitPayment({form:"paymentForm",receipt:"paymentReceipt",amount:$("paymentAmount").value,phone:$("paymentPhone").value.trim(),paymentType:$("paymentType").value,date:$("paymentDate").value,reference:$("paymentReference").value,messageId:"memberMessage"});await loadMemberPayments()}catch(x){msg("memberMessage",x.message,true)}finally{b.disabled=false;busy(false)}});
+async function loadMemberPayments(){const {data,error}=await db.from("payment_submissions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});if(error){$("paymentHistory").textContent=error.message;return}
+ $("paymentHistory").innerHTML="<h3>My payment history</h3>"+table(["Type","Amount","Date","Status","Note"],(data||[]).map(p=>[esc(p.payment_type),"₦"+Number(p.amount).toLocaleString(),esc(p.transfer_date),badge(p.status),esc(p.admin_note)]))}
+$("contactForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const {error}=await db.from("contact_messages").insert({full_name:$("contactName").value.trim(),phone:$("contactPhone").value.trim(),email:$("contactEmail").value.trim()||null,subject:$("contactSubject").value.trim(),message:$("contactBody").value.trim(),status:"pending"});if(error)throw error;e.target.reset();msg("contactMessage","Your enquiry has been sent to GCDO.")}catch(x){msg("contactMessage",x.message,true)}finally{b.disabled=false}});
+async function loadVolunteerStatus(){const {data}=await db.from("volunteers").select("*").eq("user_id",currentUser.id).maybeSingle();const {data:apps}=await db.from("volunteer_applications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(1);
+ if(data)$("volunteerStatus").innerHTML=`<h3>Volunteer record</h3><p>${esc(data.full_name)} — ${esc(data.volunteer_id)}</p><p>Status: ${badge(data.status)}</p>`;
+ else if(apps?.[0])$("volunteerStatus").innerHTML=`<p>Volunteer application: ${badge(apps[0].status)}</p><p>${esc(apps[0].admin_note||"")}</p>`;
+ else $("volunteerStatus").textContent="You have not applied to volunteer yet."}
+$("volunteerForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return showPage("login");const b=e.submitter;b.disabled=true;busy(true);try{
+ let photo_path=null;const f=$("volPhoto").files[0];if(f){const p=await compressPhoto(f),path=currentUser.id+"/"+Date.now()+"-volunteer.jpg";await uploadFile("gcdo-volunteer-photos",path,p);photo_path=path}
+ const {error}=await db.from("volunteer_applications").insert({user_id:currentUser.id,full_name:$("volName").value.trim(),phone:$("volPhone").value.trim(),email:$("volEmail").value.trim(),community:$("volCommunity").value.trim(),skills:$("volSkills").value.trim(),interests:$("volInterests").value.trim(),reason:$("volReason").value.trim(),photo_path,status:"pending"});if(error)throw error;e.target.reset();msg("memberMessage","Volunteer application submitted for review.");await loadVolunteerStatus()
+ }catch(x){msg("memberMessage",x.message,true)}finally{b.disabled=false;busy(false)}});
+$("publicVolunteerForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;busy(true);try{
+ let photo_path=null;const f=$("pvPhoto").files[0];if(f){const p=await compressPhoto(f),path="public-applications/"+Date.now()+"-volunteer.jpg";await uploadFile("gcdo-volunteer-photos",path,p);photo_path=path}
+ const {error}=await db.from("volunteer_applications").insert({user_id:currentUser?.id||null,full_name:$("pvName").value.trim(),phone:$("pvPhone").value.trim(),email:$("pvEmail").value.trim()||null,community:$("pvCommunity").value.trim(),skills:$("pvSkills").value.trim(),interests:$("pvInterests").value.trim(),reason:$("pvReason").value.trim(),photo_path,status:"pending"});
+ if(error)throw error;e.target.reset();msg("publicVolunteerMessage","Your volunteer application has been submitted for review. GCDO will contact you using the phone or email supplied.");
+ }catch(x){msg("publicVolunteerMessage",x.message,true)}finally{b.disabled=false;busy(false)}});
+
+async function loadAssignments(){const {data:vol}=await db.from("volunteers").select("id").eq("user_id",currentUser.id).maybeSingle();if(!vol){$("myAssignments").textContent="Approved volunteer status is required to receive assignments.";return}
+ const {data,error}=await db.from("volunteer_assignments").select("*,projects(title)").eq("volunteer_id",vol.id).order("starts_at",{ascending:false});if(error){$("myAssignments").textContent=error.message;return}
+ $("myAssignments").innerHTML=table(["Programme","Team","Role","Location","Start","End","Instructions","Status"],(data||[]).map(a=>[esc(a.projects?.title||"Programme"),esc(a.team_name),esc(a.team_role),esc(a.location),esc(a.starts_at),esc(a.ends_at),esc(a.instructions),badge(a.status)]));
+ const {data:part}=await db.from("volunteer_participation").select("*").eq("volunteer_id",vol.id).order("recorded_at",{ascending:false});$("myParticipation").innerHTML=table(["Attendance","Notes","Evaluation","Recorded"],(part||[]).map(p=>[esc(p.attendance_status),esc(p.participation_notes),esc(p.evaluation),esc(p.recorded_at)]))}
+async function loadCertificates(){const {data,error}=await db.from("certificates").select("*").or(`member_user_id.eq.${currentUser.id}`).order("issued_date",{ascending:false});if(error){$("myCertificates").textContent=error.message;return}
+ $("myCertificates").innerHTML=(data||[]).map(c=>`<div class="card"><b>${esc(c.certificate_type)}</b><p>${esc(c.programme_title)}</p><p>Certificate No: ${esc(c.certificate_number)}</p><button class="btn secondary" onclick="downloadCertificate('${c.certificate_number}','${esc(c.recipient_name)}','${esc(c.programme_title)}','${esc(c.issued_date)}')">Download certificate</button></div>`).join("")||"No certificates issued yet."}
+function table(headers,rows){if(!rows?.length)return "<p class='muted'>No records found.</p>";return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v??""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+async function loadPublicAnnouncements(){const {data}=await db.from("announcements").select("title,body,published_at").eq("is_published",true).order("published_at",{ascending:false}).limit(6);$("publicAnnouncements").innerHTML=(data||[]).map(a=>`<div class="card"><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><small>${a.published_at?new Date(a.published_at).toLocaleDateString():""}</small></div>`).join("")||"<p class='muted'>No announcements have been published yet.</p>"}
+async function loadPublicProgrammes(){const {data,error}=await db.from("projects").select("*").eq("is_published",true).order("created_at",{ascending:false});if(error){$("publicProgrammes").textContent=error.message;return}
+ const projectsHtml=(data||[]).map(p=>`<div class="card"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><p>${esc(p.description)}</p><p>${badge(p.status)}</p><small>${esc(p.started_at||"")} ${p.ended_at?" – "+esc(p.ended_at):""}</small></div>`).join("");
+ const {data:updates}=await db.from("programme_updates").select("title,description,created_at,project_id").order("created_at",{ascending:false});
+ const updatesHtml=(updates||[]).map(u=>`<div class="card"><h3>${esc(u.title)}</h3><p>${esc(u.description)}</p><small>Programme update • ${new Date(u.created_at).toLocaleDateString()}</small></div>`).join("");
+ $("publicProgrammes").innerHTML=projectsHtml+updatesHtml||"<p>No programme updates have been published yet.</p>"}
+async function loadAdminAll(){if(!(await checkAdmin()))return;await Promise.allSettled([loadAdminOverview(),loadAdminMembers(),loadAdminProfileRequests(),loadAdminAnnouncements(),loadAdminPayments(),loadAdminContacts(),loadAdminVolunteers(),loadAdminProjects(),loadAdminAssignments(),loadAdminCertificates(),loadSettingsForm()])}
+async function loadAdminOverview(){const names=["membership_applications","payment_submissions","contact_messages","volunteer_applications","volunteers","certificates"];const counts=await Promise.all(names.map(async n=>{const {count}=await db.from(n).select("*",{count:"exact",head:true});return [n,count||0]}));$("adminStats").innerHTML=counts.map(([n,c])=>`<div class="card"><h3>${esc(n.replaceAll("_"," "))}</h3><h2>${c}</h2></div>`).join("")}
+async function loadAdminMembers(){const {data,error}=await db.from("membership_applications").select("*").order("created_at",{ascending:false});if(error){$("adminMembers").textContent=error.message;return}
+ $("adminMembers").innerHTML=table(["Name","Email","Phone","Community","Photo","Status","Membership ID","Action"],(data||[]).map(a=>[esc(a.full_name),esc(a.email),esc(a.phone),esc(a.community),a.photo_path?`<button class="btn secondary" onclick="viewPrivatePhoto('member-photo','${esc(a.photo_path)}')">View</button>`:"—",badge(a.status),esc(a.membership_id),a.status==="pending"?`<button class="btn" onclick="approveMember('${a.id}')">Approve</button><button class="btn danger" onclick="rejectMember('${a.id}')">Reject</button>`:"—"]))}
+async function approveMember(id){const membershipID=prompt("Enter the official manually assigned membership ID:");if(membershipID===null)return;if(!membershipID.trim())return alert("Membership ID is required.");const note=prompt("Optional administrator note:")||"";if(!confirm("Approve and issue card "+membershipID+"?"))return;const {data,error}=await db.rpc("approve_gcdo_membership",{p_application_id:id,p_membership_id:membershipID.trim(),p_admin_note:note.trim()});if(error)msg("adminMessage",error.message,true);else msg("adminMessage","Membership approved. Card created: "+data);await loadAdminMembers();await loadAdminOverview()}
+async function rejectMember(id){const note=prompt("Enter rejection reason:");if(note===null)return;if(!note.trim())return alert("Reason required.");const {error}=await db.rpc("reject_gcdo_membership",{p_application_id:id,p_admin_note:note.trim()});if(error)msg("adminMessage",error.message,true);else msg("adminMessage","Application rejected.");await loadAdminMembers()}
+async function viewPrivatePhoto(bucket,path){try{const u=await signed(bucket,path);window.open(u,"_blank","noopener")}catch(e){alert(e.message)}}
+async function loadAdminProfileRequests(){const {data,error}=await db.from("member_profile_change_requests").select("*").order("created_at",{ascending:false});if(error){$("adminProfileRequests").textContent=error.message;return}
+ $("adminProfileRequests").innerHTML=(data||[]).map(r=>`<div class="card"><p><b>Request:</b> ${esc(r.id)}</p><p>User: ${esc(r.user_id)}</p><pre>${esc(JSON.stringify(r.proposed_changes,null,2))}</pre>${badge(r.status)} ${r.status==="pending"?`<button class="btn" onclick="reviewProfile('${r.id}',true)">Approve</button><button class="btn danger" onclick="reviewProfile('${r.id}',false)">Reject</button>`:""}<p>${esc(r.admin_note)}</p></div>`).join("")||"No profile change requests."}
+async function reviewProfile(id,approve){const note=prompt(approve?"Optional approval note:":"Reason for rejection:");if(note===null)return;if(!approve&&!note.trim())return alert("A rejection reason is required.");const {error}=await db.rpc(approve?"approve_gcdo_profile_change":"reject_gcdo_profile_change",approve?{p_request_id:id,p_admin_note:note}:{p_request_id:id,p_admin_note:note});if(error)msg("adminMessage",error.message,true);else msg("adminMessage","Profile request reviewed.");await loadAdminProfileRequests()}
+$("announcementForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const published=$("annPublish").checked;const {error}=await db.from("announcements").insert({title:$("annTitle").value.trim(),body:$("annBody").value.trim(),is_published:published,published_at:published?new Date().toISOString():null,created_by:currentUser.id});if(error)throw error;
+ if(published){const {data:profiles}=await db.from("profiles").select("id");if(profiles?.length){const notices=profiles.map(p=>({user_id:p.id,title:$("annTitle").value.trim(),message:$("annBody").value.trim(),notification_type:"announcement"}));await db.from("notifications").insert(notices)}}
+ e.target.reset();msg("adminMessage","Announcement saved.");await loadAdminAnnouncements();await loadPublicAnnouncements()}catch(x){msg("adminMessage",x.message,true)}finally{b.disabled=false}});
+async function loadAdminAnnouncements(){const {data,error}=await db.from("announcements").select("*").order("created_at",{ascending:false});if(error){$("adminAnnouncements").textContent=error.message;return}
+ $("adminAnnouncements").innerHTML=(data||[]).map(a=>`<div class="card"><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p>${badge(a.is_published?"Published":"Draft")}<button class="btn secondary" onclick="toggleAnnouncement('${a.id}',${!a.is_published})">${a.is_published?"Unpublish":"Publish"}</button><button class="btn danger" onclick="deleteAnnouncement('${a.id}')">Delete</button></div>`).join("")}
+async function toggleAnnouncement(id,pub){const {error}=await db.from("announcements").update({is_published:pub,published_at:pub?new Date().toISOString():null}).eq("id",id);if(error)msg("adminMessage",error.message,true);await loadAdminAnnouncements();await loadPublicAnnouncements()}
+async function deleteAnnouncement(id){if(!confirm("Delete this announcement?"))return;const {error}=await db.from("announcements").delete().eq("id",id);if(error)msg("adminMessage",error.message,true);await loadAdminAnnouncements()}
+async function loadAdminPayments(){const {data,error}=await db.from("payment_submissions").select("*").order("created_at",{ascending:false});if(error){$("adminPayments").textContent=error.message;return}
+ const rows=(data||[]).map(p=>[esc(p.payment_type),esc(p.donor_name||"Member"),esc(p.phone),"₦"+Number(p.amount).toLocaleString(),esc(p.transfer_date),badge(p.status),`<button class="btn secondary" onclick="viewPrivatePhoto('gcdo-receipts','${esc(p.receipt_path)}')">Receipt</button>${p.status==="pending"?`<button class="btn" onclick="reviewPayment('${p.id}','approved')">Approve</button><button class="btn danger" onclick="reviewPayment('${p.id}','rejected')">Reject</button>`:""}`]);$("adminPayments").innerHTML=table(["Type","Payer","Phone","Amount","Date","Status","Action"],rows)}
+async function reviewPayment(id,decision){const note=prompt(decision==="approved"?"Optional verification note:":"Reason for rejection:");if(note===null)return;if(decision==="rejected"&&!note.trim())return alert("Rejection reason required.");const {error}=await db.rpc("review_gcdo_payment",{p_payment_id:id,p_decision:decision,p_admin_note:note});if(error)msg("adminMessage",error.message,true);else msg("adminMessage","Payment "+decision+".");await loadAdminPayments()}
+async function loadAdminContacts(){const {data,error}=await db.from("contact_messages").select("*").order("created_at",{ascending:false});if(error){$("adminContacts").textContent=error.message;return}
+ $("adminContacts").innerHTML=(data||[]).map(c=>`<div class="card"><h3>${esc(c.subject)}</h3><p>${esc(c.full_name)} • ${esc(c.phone)} • ${esc(c.email)}</p><p>${esc(c.message)}</p><p>${badge(c.status)}</p><textarea id="reply-${c.id}" placeholder="Administrator reply">${esc(c.admin_reply)}</textarea><select id="contactstatus-${c.id}"><option ${c.status==="pending"?"selected":""}>pending</option><option ${c.status==="resolved"?"selected":""}>resolved</option><option ${c.status==="closed"?"selected":""}>closed</option></select><button class="btn" onclick="saveContact('${c.id}')">Save reply/status</button></div>`).join("")||"No enquiries."}
+async function saveContact(id){const reply=$("reply-"+id).value,status=$("contactstatus-"+id).value;const {error}=await db.from("contact_messages").update({admin_reply:reply,status,replied_by:currentUser.id,replied_at:new Date().toISOString()}).eq("id",id);if(error)msg("adminMessage",error.message,true);else msg("adminMessage","Enquiry updated.");await loadAdminContacts()}
+async function loadAdminVolunteers(){const {data:apps,error}=await db.from("volunteer_applications").select("*").order("created_at",{ascending:false});if(error){$("adminVolunteerApps").textContent=error.message;return}
+ $("adminVolunteerApps").innerHTML=table(["Name","Phone","Community","Skills","Reason","Status","Action"],(apps||[]).map(a=>[esc(a.full_name),esc(a.phone),esc(a.community),esc(a.skills),esc(a.reason),badge(a.status),a.status==="pending"?`<button class="btn" onclick="approveVolunteer('${a.id}')">Approve</button><button class="btn danger" onclick="rejectVolunteer('${a.id}')">Reject</button>`:"—"]));
+ const {data:vols}=await db.from("volunteers").select("*").order("created_at",{ascending:false});$("adminVolunteers").innerHTML=table(["Name","Volunteer ID","Phone","Community","Status","Action"],(vols||[]).map(v=>[esc(v.full_name),esc(v.volunteer_id),esc(v.phone),esc(v.community),badge(v.status),`<button class="btn secondary" onclick="changeVolunteerStatus('${v.id}','${v.status}')">Change status</button>`]))}
+async function approveVolunteer(id){const vid=prompt("Enter manually assigned Volunteer ID:");if(vid===null)return;if(!vid.trim())return alert("Volunteer ID required.");const note=prompt("Optional admin note:")||"";const {data,error}=await db.rpc("approve_gcdo_volunteer",{p_application_id:id,p_volunteer_id:vid.trim(),p_admin_note:note});if(error)msg("adminMessage",error.message,true);else msg("adminMessage","Volunteer approved: "+data);await loadAdminVolunteers()}
+async function rejectVolunteer(id){const note=prompt("Reason for rejection:");if(note===null)return;if(!note.trim())return alert("Reason required.");const {error}=await db.rpc("reject_gcdo_volunteer",{p_application_id:id,p_admin_note:note.trim()});if(error)msg("adminMessage",error.message,true);else msg("adminMessage","Volunteer application rejected.");await loadAdminVolunteers()}
+async function changeVolunteerStatus(id,old){const status=prompt("Enter status: active, inactive or suspended",old);if(!status)return;if(!["active","inactive","suspended"].includes(status.toLowerCase()))return alert("Invalid status.");const reason=prompt("Reason for status change:");if(reason===null||!reason.trim())return alert("Reason required.");const {error}=await db.from("volunteers").update({status:status.toLowerCase(),status_reason:reason}).eq("id",id);if(error)msg("adminMessage",error.message,true);await loadAdminVolunteers()}
+$("projectForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const {error}=await db.from("projects").insert({title:$("projectTitle").value.trim(),summary:$("projectSummary").value.trim(),description:$("projectDescription").value.trim(),status:$("projectStatus").value,is_published:$("projectPublish").checked,started_at:$("projectStart").value||null,ended_at:$("projectEnd").value||null,created_by:currentUser.id});if(error)throw error;e.target.reset();msg("adminMessage","Project saved.");await loadAdminProjects()}catch(x){msg("adminMessage",x.message,true)}finally{b.disabled=false}});
+async function loadAdminProjects(){const {data,error}=await db.from("projects").select("*").order("created_at",{ascending:false});if(error){$("adminProjects").textContent=error.message;return}
+ $("adminProjects").innerHTML=table(["Title","Status","Published","Action"],(data||[]).map(p=>[esc(p.title),badge(p.status),p.is_published?"Yes":"No",`<button class="btn secondary" onclick="toggleProject('${p.id}',${!p.is_published})">${p.is_published?"Unpublish":"Publish"}</button>`]));
+ $("updateProject").innerHTML='<option value="">Select project</option>'+(data||[]).map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join("");$("assignProject").innerHTML='<option value="">No project</option>'+(data||[]).map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join("")}
+async function toggleProject(id,pub){const {error}=await db.from("projects").update({is_published:pub}).eq("id",id);if(error)msg("adminMessage",error.message,true);await loadAdminProjects()}
+$("updateForm").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("programme_updates").insert({project_id:$("updateProject").value||null,title:$("updateTitle").value.trim(),description:$("updateDescription").value.trim(),created_by:currentUser.id});if(error)msg("adminMessage",error.message,true);else{msg("adminMessage","Programme update saved.");e.target.reset()}})
+async function loadAdminAssignments(){const {data:vols}=await db.from("volunteers").select("*").eq("status","active");$("assignVolunteer").innerHTML='<option value="">Select volunteer</option>'+(vols||[]).map(v=>`<option value="${v.id}">${esc(v.full_name)} (${esc(v.volunteer_id)})</option>`).join("");
+ const {data,error}=await db.from("volunteer_assignments").select("*,volunteers(full_name,volunteer_id),projects(title)").order("created_at",{ascending:false});if(error){$("adminAssignments").textContent=error.message;return}
+ $("adminAssignments").innerHTML=(data||[]).map(a=>`<div class="card"><b>${esc(a.volunteers?.full_name||"Volunteer")}</b> — ${esc(a.projects?.title||"Programme")}<p>${esc(a.team_name)} / ${esc(a.team_role)} • ${esc(a.location)}</p><p>${esc(a.starts_at)} – ${esc(a.ends_at)}</p>${badge(a.status)}<label>Attendance</label><select id="att-${a.id}"><option value="pending">Pending</option><option value="present">Present</option><option value="absent">Absent</option></select><label>Participation notes</label><textarea id="partnote-${a.id}"></textarea><label>Evaluation</label><textarea id="eval-${a.id}"></textarea><button class="btn" onclick="recordParticipation('${a.id}','${a.volunteer_id}')">Save attendance</button></div>`).join("")}
+$("assignmentForm").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("volunteer_assignments").insert({volunteer_id:$("assignVolunteer").value,project_id:$("assignProject").value||null,team_name:$("assignTeam").value.trim(),team_role:$("assignRole").value.trim(),location:$("assignLocation").value.trim(),instructions:$("assignInstructions").value.trim(),starts_at:new Date($("assignStart").value).toISOString(),ends_at:$("assignEnd").value?new Date($("assignEnd").value).toISOString():null,assigned_by:currentUser.id,status:"assigned"});if(error)msg("adminMessage",error.message,true);else{const {data:v}=await db.from("volunteers").select("user_id").eq("id",$("assignVolunteer").value).maybeSingle();if(v?.user_id){await db.from("notifications").insert({user_id:v.user_id,title:"New volunteer assignment",message:"You have been assigned to a GCDO programme. Please check your dashboard for details.",notification_type:"assignment"})}msg("adminMessage","Volunteer assigned.");e.target.reset();await loadAdminAssignments()}})
+async function recordParticipation(assignment_id,volunteer_id){const attendance_status=$("att-"+assignment_id).value,participation_notes=$("partnote-"+assignment_id).value,evaluation=$("eval-"+assignment_id).value;const {error}=await db.from("volunteer_participation").insert({assignment_id,volunteer_id,attendance_status,participation_notes,evaluation,recorded_by:currentUser.id,recorded_at:new Date().toISOString()});if(error)msg("adminMessage",error.message,true);else msg("adminMessage","Participation recorded.")}
+async function loadAdminCertificates(){const {data,error}=await db.from("certificates").select("*").order("created_at",{ascending:false});if(error){$("adminCertificates").textContent=error.message;return}
+ $("adminCertificates").innerHTML=table(["Recipient","Certificate No.","Type","Programme","Issue date"],(data||[]).map(c=>[esc(c.recipient_name),esc(c.certificate_number),esc(c.certificate_type),esc(c.programme_title),esc(c.issued_date)]))}
+$("certificateForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;busy(true);try{
+ const recipient=$("certName").value.trim(),number=$("certNumber").value.trim(),programme=$("certProgramme").value.trim(),date=$("certDate").value,type=$("certType").value,recipientType=$("certRecipientType").value;
+ if(recipientType==="member"&&!$("certMemberId").value.trim())throw Error("Enter the member Auth user ID, or choose another recipient type.");
+ const {jsPDF}=window.jspdf,doc=new jsPDF();doc.setFontSize(20);doc.text("GOBIR COMMUNITY DEVELOPMENT ORGANIZATION",105,35,{align:"center"});doc.setFontSize(12);doc.text("EMPOWER • INSPIRE • CHANGE",105,45,{align:"center"});doc.setFontSize(18);doc.text("CERTIFICATE OF "+type.toUpperCase(),105,75,{align:"center"});doc.setFontSize(13);doc.text("This certificate is proudly presented to",105,100,{align:"center"});doc.setFontSize(24);doc.text(recipient,105,120,{align:"center"});doc.setFontSize(13);doc.text("In recognition of participation / achievement in",105,140,{align:"center"});doc.text(programme,105,152,{align:"center",maxWidth:170});doc.text("Date: "+date,105,180,{align:"center"});doc.text("Certificate No: "+number,105,192,{align:"center"});doc.text("Authorised by GCDO",105,220,{align:"center"});
+ const verifyURL=location.origin+location.pathname+"?verify=certificate&code="+encodeURIComponent(number);const qr=document.createElement("div");new QRCode(qr,{text:verifyURL,width:100,height:100});await new Promise(r=>setTimeout(r,300));const canvas=qr.querySelector("canvas");if(canvas)doc.addImage(canvas.toDataURL("image/png"),"PNG",155,205,30,30);
+ const blob=doc.output("blob"),file=new File([blob],number+".pdf",{type:"application/pdf"}),path="issued/"+number+".pdf";await uploadFile("gcdo-certificates",path,file);
+ const {error}=await db.from("certificates").insert({certificate_number:number,recipient_name:recipient,member_user_id:recipientType==="member"?$("certMemberId").value.trim():null,volunteer_id:recipientType==="volunteer"?$("certVolunteerId").value.trim()||null:null,certificate_type:type,programme_title:programme,issued_date:date,file_path:path,issued_by:currentUser.id});if(error)throw error;doc.save(number+".pdf");msg("adminMessage","Certificate issued and PDF generated.");e.target.reset();await loadAdminCertificates();
+ }catch(x){msg("adminMessage",x.message,true)}finally{b.disabled=false;busy(false)}});
+async function downloadCertificate(number,name,programme,date){const {jsPDF}=window.jspdf;const d=new jsPDF();d.setFontSize(20);d.text("GOBIR COMMUNITY DEVELOPMENT ORGANIZATION",105,35,{align:"center"});d.text("CERTIFICATE",105,75,{align:"center"});d.setFontSize(16);d.text(name,105,115,{align:"center"});d.setFontSize(12);d.text(programme,105,140,{align:"center"});d.text("Issued: "+date,105,165,{align:"center"});d.text("Certificate No: "+number,105,180,{align:"center"});d.save(number+".pdf")}
+async function loadAdminProjectsAndAssignments(){await loadAdminProjects();await loadAdminAssignments()}
+async function loadSettingsForm(){const {data,error}=await db.from("organization_settings").select("*").eq("setting_key","main").maybeSingle();if(error||!data)return;for(const [id,k] of Object.entries({setOrg:"organization_name",setBank:"bank_name",setAccountName:"account_name",setAccountNumber:"account_number",setPhone:"official_phone",setEmail:"official_email",setAddress:"official_address"}))$(id).value=data[k]||""}
+$("settingsForm").addEventListener("submit",async e=>{e.preventDefault();const row={setting_key:"main",organization_name:$("setOrg").value.trim(),bank_name:$("setBank").value.trim(),account_name:$("setAccountName").value.trim(),account_number:$("setAccountNumber").value.trim(),official_phone:$("setPhone").value.trim(),official_email:$("setEmail").value.trim(),official_address:$("setAddress").value.trim(),updated_by:currentUser.id,updated_at:new Date().toISOString()};const {error}=await db.from("organization_settings").upsert(row,{onConflict:"setting_key"});if(error)msg("settingsMessage",error.message,true);else{msg("settingsMessage","Official bank details saved.");await loadBankDetails();await loadBankDetails("memberBankDetails")}})
+async function loadAdminStatus(){const {data,error}=await db.from("membership_cards").select("id,membership_number,member_status,user_id,application_id").order("issued_at",{ascending:false});if(error){$("statusMemberList").textContent=error.message;return}
+ $("statusMemberList").innerHTML=(data||[]).map(c=>`<div class="card"><b>${esc(c.membership_number)}</b> — ${badge(c.member_status)}<button class="btn secondary" onclick="changeMemberStatus('${c.id}','${c.member_status}')">Change status</button></div>`).join("")}
+async function changeMemberStatus(id,old){const status=prompt("Enter exact status: Active, Inactive, Suspended, Under Review or Expelled",old);if(!status)return;const allowed=["Active","Inactive","Suspended","Under Review","Expelled"];if(!allowed.includes(status))return alert("Use one of the exact listed statuses.");const reason=prompt("Enter reason for this status change:");if(reason===null||!reason.trim())return alert("A reason is required.");const review=prompt("Review date (optional, YYYY-MM-DD):")||null;const expiry=prompt("Expiry date (optional, YYYY-MM-DD):")||null;const {error}=await db.rpc("change_gcdo_membership_status",{p_membership_card_id:id,p_new_status:status,p_reason:reason,p_effective_at:new Date().toISOString(),p_review_at:review?new Date(review).toISOString():null,p_expires_at:expiry?new Date(expiry).toISOString():null,p_related_case_id:null});if(error)msg("adminMessage",error.message,true);else msg("adminMessage","Member status updated and history recorded.");await loadAdminStatus()}
+async function verifyCode(type,code){let fn,arg;if(type==="membership"){fn="verify_gcdo_membership";arg={p_membership_number:code}}else if(type==="volunteer"){fn="verify_gcdo_volunteer";arg={p_volunteer_id:code}}else{fn="verify_gcdo_certificate";arg={p_certificate_number:code}}
+ const {data,error}=await db.rpc(fn,arg);if(error){$("verificationResult").textContent=error.message;return}const r=Array.isArray(data)?data[0]:data;if(!r){$("verificationResult").innerHTML="<h3>Record not found</h3><p>This code could not be verified.</p>";return}
+ $("verificationResult").innerHTML=`<h3>${esc(r.verification_message||"Verification result")}</h3><p><b>Name:</b> ${esc(r.full_name||r.recipient_name)}</p><p><b>ID / Number:</b> ${esc(r.membership_id||r.volunteer_id||r.certificate_number)}</p><p><b>Status / Type:</b> ${esc(r.member_status||r.volunteer_status||r.certificate_type)}</p><p>${esc(r.programme_title||"")}</p><p>${r.is_verified?"Verified":"Not currently active"}</p>`}
+$("memberTabs").addEventListener("click",e=>{if(e.target.dataset.panel==="m-directory")loadDirectory();if(e.target.dataset.panel==="m-profile")loadProfile();if(e.target.dataset.panel==="m-notifications")loadNotifications();if(e.target.dataset.panel==="m-certificates")loadCertificates();if(e.target.dataset.panel==="m-assignments")loadAssignments()});
+$("adminTabs").addEventListener("click",e=>{const p=e.target.dataset.panel;if(p==="a-status")loadAdminStatus();if(p==="a-members")loadAdminMembers();if(p==="a-profiles")loadAdminProfileRequests();if(p==="a-announcements")loadAdminAnnouncements();if(p==="a-finance"||p==="a-donations")loadAdminPayments();if(p==="a-contact")loadAdminContacts();if(p==="a-volunteers")loadAdminVolunteers();if(p==="a-programmes")loadAdminProjects();if(p==="a-assign")loadAdminProjectsAndAssignments();if(p==="a-certificates")loadAdminCertificates();if(p==="a-settings")loadSettingsForm()});
+boot();
+</script>
+</body>
+</html>
