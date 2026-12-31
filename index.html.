@@ -1,0 +1,2205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08783e">
+<title>GCDO | Gobir Community Development Organization</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --green: #08783e;
+  --dark: #10251a;
+  --light: #f3f8f5;
+  --white: #ffffff;
+  --gold: #d6a83b;
+  --gray: #68756d;
+  --border: #e1e9e3;
+  --danger: #c62828;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--light);
+  color: var(--dark);
+  line-height: 1.6;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar {
+  max-width: 1200px;
+  margin: auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  width: 46px;
+  height: 46px;
+  background: var(--green);
+  color: white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.brand h2 {
+  font-size: 17px;
+  color: var(--green);
+}
+
+.brand small {
+  color: var(--gray);
+  font-size: 10px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.nav-links button {
+  border: none;
+  background: none;
+  color: var(--dark);
+  font-weight: 600;
+}
+
+.nav-links button:hover {
+  color: var(--green);
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 25px 20px;
+}
+
+.hero {
+  background: linear-gradient(120deg, #08783e, #10251a);
+  color: white;
+  padding: 75px 25px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: clamp(28px, 5vw, 46px);
+  margin-bottom: 15px;
+}
+
+.hero p {
+  max-width: 650px;
+  margin: auto;
+  opacity: .95;
+}
+
+.hero-actions {
+  margin-top: 25px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  border: none;
+  padding: 12px 20px;
+  border-radius: 7px;
+  font-weight: bold;
+  display: inline-block;
+}
+
+.btn-primary {
+  background: var(--green);
+  color: white;
+}
+
+.btn-light {
+  background: white;
+  color: var(--green);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--dark);
+}
+
+.btn:hover {
+  opacity: .88;
+}
+
+.section {
+  margin-top: 35px;
+}
+
+.section-title {
+  color: var(--green);
+  margin-bottom: 18px;
+  font-size: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.card h3 {
+  margin-bottom: 10px;
+  color: var(--green);
+}
+
+.form-card {
+  max-width: 550px;
+  margin: 25px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--green);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.notice {
+  padding: 13px;
+  background: #e8f5ed;
+  color: var(--green);
+  border-radius: 7px;
+  margin-bottom: 15px;
+}
+
+.error {
+  background: #ffebee;
+  color: var(--danger);
+  padding: 12px;
+  border-radius: 7px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  background: var(--light);
+  color: var(--green);
+}
+
+footer {
+  margin-top: 50px;
+  background: var(--dark);
+  color: white;
+  text-align: center;
+  padding: 30px 15px;
+}
+
+footer p {
+  margin: 5px;
+}
+
+@media(max-width: 700px) {
+  .navbar {
+    flex-direction: column;
+  }
+
+  .nav-links {
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .hero {
+    padding: 50px 18px;
+  }
+
+  .container {
+    padding: 18px 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<script>
+const SUPABASE_URL =
+"https://vchsqgruaosfrljfbplt.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_aleTa6fzGWiViVfH_lurcQ_pvZv0LCR";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
+
+<header>
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-logo">GCDO</div>
+      <div>
+        <h2>GOBIR COMMUNITY</h2>
+        <small>COMMUNITY DEVELOPMENT ORGANIZATION</small>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <button onclick="showPage('home')">Home</button>
+      <button onclick="showPage('about')">About</button>
+      <button onclick="showPage('programmes')">Programmes</button>
+      <button onclick="showPage('donate')">Donate</button>
+      <button onclick="showPage('volunteer')">Volunteer</button>
+      <button onclick="showPage('contact')">Contact</button>
+      <button onclick="showPage('login')">Login</button>
+      <button onclick="showPage('register')">Join Us</button>
+    </div>
+  </nav>
+</header>
+
+<main class="container">
+
+<section id="home" class="page">
+  <div class="hero">
+    <h1>Gobir Community Development Organization</h1>
+    <p>
+      Empowering communities through education, humanitarian
+      service, youth development, innovation and sustainable
+      community participation.
+    </p>
+    <div class="hero-actions">
+      <button class="btn btn-light"
+        onclick="showPage('register')">Become a Member</button>
+      <button class="btn btn-gold"
+        onclick="showPage('donate')">Support Our Mission</button>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2 class="section-title">Our Focus Areas</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Education</h3>
+        <p>Promoting access to learning and educational opportunities.</p>
+      </div>
+      <div class="card">
+        <h3>Youth Empowerment</h3>
+        <p>Supporting young people through skills and opportunities.</p>
+      </div>
+      <div class="card">
+        <h3>Community Development</h3>
+        <p>Encouraging participation and sustainable development.</p>
+      </div>
+      <div class="card">
+        <h3>Public Health</h3>
+        <p>Promoting awareness and healthier communities.</p>
+      </div>
+      <div class="card">
+        <h3>Women Empowerment</h3>
+        <p>Supporting women's participation and development.</p>
+      </div>
+      <div class="card">
+        <h3>Digital Literacy</h3>
+        <p>Promoting technology, innovation and digital skills.</p>
+      </div>
+    </div>
+  </section>
+</section>
+
+<section id="about" class="page hidden">
+  <h2 class="section-title">About GCDO</h2>
+  <div class="card">
+    <h3>Who We Are</h3>
+    <p>
+      Gobir Community Development Organization (GCDO) is a
+      community-based organization committed to the holistic
+      development of Gobir communities.
+    </p>
+    <br>
+    <h3>Our Mission</h3>
+    <p>
+      To empower communities through peace, education,
+      humanitarian service, public awareness, youth empowerment
+      and sustainable development.
+    </p>
+    <br>
+    <h3>Our Motto</h3>
+    <p><strong>Empower, Inspire, Change.</strong></p>
+  </div>
+</section>
+
+<section id="programmes" class="page hidden">
+  <h2 class="section-title">Programmes and Updates</h2>
+  <div id="public-programmes" class="grid">
+    <div class="card">
+      <p>Loading programme updates...</p>
+    </div>
+  </div>
+</section>
+
+<section id="donate" class="page hidden">
+  <h2 class="section-title">Support GCDO</h2>
+  <div class="card">
+    <p>
+      Your donations support our humanitarian activities,
+      educational programmes and community development projects.
+    </p>
+    <br>
+    <div id="public-bank-details">
+      <p>Loading official bank details...</p>
+    </div>
+    <br>
+    <button class="btn btn-primary"
+      onclick="showPage('login')">Login to Submit Donation</button>
+  </div>
+</section>
+
+<section id="volunteer" class="page hidden">
+  <h2 class="section-title">Become a Volunteer</h2>
+  <div class="card">
+    <p>
+      Join GCDO's volunteer network and contribute your skills
+      towards community development.
+    </p>
+    <br>
+    <button class="btn btn-primary"
+      onclick="showPage('login')">Login to Apply</button>
+  </div>
+</section>
+
+<section id="contact" class="page hidden">
+  <h2 class="section-title">Contact GCDO</h2>
+  <div class="form-card">
+    <form id="contact-form">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="contact-name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="contact-email" type="email" required>
+      </div>
+
+      <div class="form-group">
+        <label>Subject</label>
+        <input id="contact-subject" required>
+      </div>
+
+      <div class="form-group">
+        <label>Message</label>
+        <textarea id="contact-message" rows="5" required></textarea>
+      </div>
+
+      <button class="btn btn-primary" type="submit">
+        Send Message
+      </button>
+    </form>
+    <div id="contact-result"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <h3>GOBIR COMMUNITY DEVELOPMENT ORGANIZATION</h3>
+  <p>Empower, Inspire, Change.</p>
+  <p>Serving communities through sustainable development.</p>
+  <p>© 2026 GCDO. All Rights Reserved.</p>
+</footer>
+
+<script>
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(section => {
+    section.classList.add('hidden');
+  });
+
+  const selected = document.getElementById(page);
+  if (selected) selected.classList.remove('hidden');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+<!-- PART 3: AUTHENTICATION AND MEMBERSHIP -->
+
+<section id="register" class="page hidden">
+  <div class="form-card">
+    <h2 class="section-title">Create Your Account</h2>
+    <div id="register-result"></div>
+
+    <form id="register-form">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="register-name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input id="register-phone" type="tel" required>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="register-email" type="email" required>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input id="register-password" type="password"
+          minlength="6" required>
+      </div>
+
+      <button class="btn btn-primary" type="submit">
+        Create Account
+      </button>
+    </form>
+
+    <p>Already registered?
+      <button onclick="showPage('login')">Login</button>
+    </p>
+  </div>
+</section>
+
+<section id="login" class="page hidden">
+  <div class="form-card">
+    <h2 class="section-title">Member Login</h2>
+    <div id="login-result"></div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="login-email" type="email" required>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input id="login-password" type="password" required>
+      </div>
+
+      <button class="btn btn-primary" type="submit">
+        Login
+      </button>
+    </form>
+
+    <p>Don't have an account?
+      <button onclick="showPage('register')">Register</button>
+    </p>
+  </div>
+</section>
+
+<section id="membership" class="page hidden">
+  <div class="form-card">
+    <h2 class="section-title">Membership Application</h2>
+    <div id="membership-result"></div>
+
+    <form id="membership-form">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="member-name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input id="member-phone" type="tel" required>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="member-email" type="email" required>
+      </div>
+
+      <div class="form-group">
+        <label>Community / Location</label>
+        <input id="member-community" required>
+      </div>
+
+      <button class="btn btn-primary" type="submit">
+        Submit Application
+      </button>
+    </form>
+  </div>
+</section>
+
+<section id="member-dashboard" class="page hidden">
+  <h2 class="section-title">Member Dashboard</h2>
+
+  <div class="card">
+    <h3>Welcome to GCDO</h3>
+    <p id="member-welcome"></p>
+    <p id="member-email-display"></p>
+  </div>
+
+  <div class="grid section">
+    <div class="card">
+      <h3>Membership Status</h3>
+      <p id="member-status">Loading...</p>
+    </div>
+
+    <div class="card">
+      <h3>Membership ID</h3>
+      <p id="member-id">Not yet assigned</p>
+    </div>
+  </div>
+
+  <div class="card section">
+    <h3>Administrator's Note</h3>
+    <p id="member-admin-note">No note available.</p>
+  </div>
+
+  <div class="hero-actions">
+    <button class="btn btn-primary"
+      onclick="showPage('membership')">
+      Apply for Membership
+    </button>
+
+    <button class="btn btn-danger"
+      onclick="logoutUser()">
+      Logout
+    </button>
+  </div>
+</section>
+
+<script>
+// AUTHENTICATION AND MEMBERSHIP FUNCTIONS
+
+let currentUser = null;
+
+function displayMessage(id, message, success = false) {
+  const element = document.getElementById(id);
+  if (!element) return;
+
+  element.innerHTML = `
+    <div class="${success ? 'notice' : 'error'}">
+      ${escapeHTML(message)}
+    </div>
+  `;
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+// REGISTER NEW USER
+
+document.getElementById('register-form')
+.addEventListener('submit', async function(event) {
+  event.preventDefault();
+
+  const fullName = document.getElementById('register-name').value.trim();
+  const phone = document.getElementById('register-phone').value.trim();
+  const email = document.getElementById('register-email').value.trim();
+  const password = document.getElementById('register-password').value;
+
+  displayMessage('register-result', 'Creating your account...', true);
+
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: fullName,
+        phone: phone
+      },
+      emailRedirectTo: window.location.origin
+    }
+  });
+
+  if (error) {
+    displayMessage('register-result', error.message);
+    return;
+  }
+
+  if (data.session) {
+    displayMessage(
+      'register-result',
+      'Account created successfully. You can now apply for membership.',
+      true
+    );
+    await loadCurrentUser();
+  } else {
+    displayMessage(
+      'register-result',
+      'Account created. Please check your email for the confirmation link before logging in.',
+      true
+    );
+  }
+});
+
+// LOGIN
+
+document.getElementById('login-form')
+.addEventListener('submit', async function(event) {
+  event.preventDefault();
+
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+
+  displayMessage('login-result', 'Signing in...', true);
+
+  const { error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    displayMessage('login-result', error.message);
+    return;
+  }
+
+  await loadCurrentUser();
+});
+
+// LOAD LOGGED-IN USER
+
+async function loadCurrentUser() {
+  const { data, error } = await db.auth.getUser();
+
+  if (error || !data.user) {
+    currentUser = null;
+    showPage('login');
+    return;
+  }
+
+  currentUser = data.user;
+
+  document.getElementById('member-welcome').textContent =
+    'Welcome, ' + (
+      currentUser.user_metadata?.full_name ||
+      currentUser.email
+    );
+
+  document.getElementById('member-email-display').textContent =
+    currentUser.email;
+
+  await loadMembershipApplication();
+}
+
+// SUBMIT MEMBERSHIP APPLICATION
+
+document.getElementById('membership-form')
+.addEventListener('submit', async function(event) {
+  event.preventDefault();
+
+  if (!currentUser) {
+    displayMessage('membership-result', 'Please login first.');
+    showPage('login');
+    return;
+  }
+
+  const fullName = document.getElementById('member-name').value.trim();
+  const phone = document.getElementById('member-phone').value.trim();
+  const email = document.getElementById('member-email').value.trim();
+  const community = document.getElementById('member-community').value.trim();
+
+  displayMessage('membership-result', 'Submitting application...', true);
+
+  const { error } = await db
+    .from('membership_applications')
+    .insert({
+      user_id: currentUser.id,
+      full_name: fullName,
+      phone: phone,
+      email: email,
+      community: community,
+      status: 'pending'
+    });
+
+  if (error) {
+    displayMessage('membership-result', error.message);
+    return;
+  }
+
+  displayMessage(
+    'membership-result',
+    'Your membership application has been submitted successfully. Await administrator approval.',
+    true
+  );
+
+  document.getElementById('membership-form').reset();
+
+  await loadMembershipApplication();
+});
+
+// CHECK APPLICATION STATUS
+
+async function loadMembershipApplication() {
+  if (!currentUser) return;
+
+  const { data, error } = await db
+    .from('membership_applications')
+    .select('id,membership_id,status,admin_note,created_at')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error(error.message);
+    return;
+  }
+
+  if (!data) {
+    document.getElementById('member-status').textContent =
+      'No application submitted';
+
+    document.getElementById('member-id').textContent =
+      'Not yet assigned';
+
+    showPage('membership');
+    return;
+  }
+
+  document.getElementById('member-status').textContent =
+    data.status.toUpperCase();
+
+  document.getElementById('member-id').textContent =
+    data.membership_id || 'Pending approval';
+
+  document.getElementById('member-admin-note').textContent =
+    data.admin_note || 'No administrator note available.';
+
+  showPage('member-dashboard');
+}
+
+// LOGOUT
+
+async function logoutUser() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  currentUser = null;
+  showPage('home');
+}
+
+// RESTORE EXISTING SESSION
+
+db.auth.onAuthStateChange((event, session) => {
+  if (session?.user) {
+    currentUser = session.user;
+  } else {
+    currentUser = null;
+  }
+});
+
+(async function initializeAuthentication() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    await loadCurrentUser();
+  }
+})();
+</script>
+
+<!-- PART 4: ADMINISTRATOR DASHBOARD -->
+
+<section id="admin-dashboard" class="page hidden">
+  <h2 class="section-title">GCDO Administrator Dashboard</h2>
+
+  <div class="card">
+    <h3>Administrator Control Centre</h3>
+    <p>Manage membership applications and organization activities.</p>
+    <button class="btn btn-primary" onclick="loadAdminApplications()">
+      Refresh Applications
+    </button>
+  </div>
+
+  <div class="section">
+    <h3 class="section-title">Membership Applications</h3>
+    <div id="admin-membership-list">
+      <p>Loading applications...</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <button class="btn btn-danger" onclick="logoutUser()">Logout</button>
+  </div>
+</section>
+
+<script>
+// ADMINISTRATOR ACCESS
+
+let adminVerified = false;
+
+async function checkAdminAccess() {
+  if (!currentUser) {
+    alert('Please login first.');
+    showPage('login');
+    return false;
+  }
+
+  const { data, error } = await db.rpc('is_gcdo_admin');
+
+  if (error || data !== true) {
+    alert('Access denied. Administrator permission is required.');
+    showPage('member-dashboard');
+    return false;
+  }
+
+  adminVerified = true;
+  showPage('admin-dashboard');
+  await loadAdminApplications();
+
+  return true;
+}
+
+// LOAD MEMBERSHIP APPLICATIONS
+
+async function loadAdminApplications() {
+  if (!adminVerified) {
+    const allowed = await checkAdminAccess();
+    if (!allowed) return;
+  }
+
+  const container = document.getElementById('admin-membership-list');
+  container.innerHTML = '<p>Loading applications...</p>';
+
+  const { data, error } = await db
+    .from('membership_applications')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    container.innerHTML =
+      '<div class="error">Unable to load applications: ' +
+      escapeHTML(error.message) + '</div>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML =
+      '<div class="card">No membership applications found.</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+
+  data.forEach(application => {
+    const card = document.createElement('div');
+    card.className = 'card section';
+
+    const status = String(application.status || '').toLowerCase();
+
+    card.innerHTML = `
+      <h3>${escapeHTML(application.full_name)}</h3>
+      <p><strong>Email:</strong> ${escapeHTML(application.email)}</p>
+      <p><strong>Phone:</strong> ${escapeHTML(application.phone)}</p>
+      <p><strong>Community:</strong> ${escapeHTML(application.community)}</p>
+      <p><strong>Status:</strong> ${escapeHTML(status.toUpperCase())}</p>
+      <p><strong>Membership ID:</strong>
+        ${escapeHTML(application.membership_id || 'Not assigned')}
+      </p>
+      <p><strong>Administrator Note:</strong>
+        ${escapeHTML(application.admin_note || 'None')}
+      </p>
+    `;
+
+    if (status === 'pending') {
+      const membershipInput = document.createElement('input');
+      membershipInput.placeholder = 'Enter Membership ID';
+      membershipInput.id = 'membership-id-' + application.id;
+      membershipInput.style.cssText =
+        'width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:7px;';
+
+      const noteInput = document.createElement('textarea');
+      noteInput.placeholder = 'Administrator note (optional)';
+      noteInput.id = 'membership-note-' + application.id;
+      noteInput.style.cssText =
+        'width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:7px;';
+
+      const approveButton = document.createElement('button');
+      approveButton.className = 'btn btn-primary';
+      approveButton.textContent = 'Approve Membership';
+      approveButton.onclick = () =>
+        approveMembership(application.id);
+
+      const rejectButton = document.createElement('button');
+      rejectButton.className = 'btn btn-danger';
+      rejectButton.textContent = 'Reject Membership';
+      rejectButton.style.marginLeft = '8px';
+      rejectButton.onclick = () =>
+        rejectMembership(application.id);
+
+      card.appendChild(membershipInput);
+      card.appendChild(noteInput);
+      card.appendChild(approveButton);
+      card.appendChild(rejectButton);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+// APPROVE MEMBERSHIP
+
+async function approveMembership(applicationId) {
+  if (!adminVerified) return;
+
+  const membershipId =
+    document.getElementById('membership-id-' + applicationId)
+      .value.trim();
+
+  const adminNote =
+    document.getElementById('membership-note-' + applicationId)
+      .value.trim();
+
+  if (!membershipId) {
+    alert('Please enter a Membership ID.');
+    return;
+  }
+
+  if (!confirm('Approve this membership application?')) return;
+
+  const { data, error } = await db.rpc('approve_gcdo_membership', {
+    p_application_id: applicationId,
+    p_membership_id: membershipId,
+    p_admin_note: adminNote
+  });
+
+  if (error) {
+    alert('Approval failed: ' + error.message);
+    return;
+  }
+
+  alert('Membership approved successfully. Membership ID: ' + data);
+  await loadAdminApplications();
+}
+
+// REJECT MEMBERSHIP
+
+async function rejectMembership(applicationId) {
+  if (!adminVerified) return;
+
+  const reason = prompt('Enter the reason for rejecting this application:');
+
+  if (!reason || !reason.trim()) {
+    alert('A rejection reason is required.');
+    return;
+  }
+
+  if (!confirm('Reject this membership application?')) return;
+
+  const { data, error } = await db.rpc('reject_gcdo_membership', {
+    p_application_id: applicationId,
+    p_admin_note: reason.trim()
+  });
+
+  if (error) {
+    alert('Rejection failed: ' + error.message);
+    return;
+  }
+
+  alert('Membership application rejected successfully.');
+  await loadAdminApplications();
+}
+</script>
+
+<!-- PART 5: MEMBER DIRECTORY AND VERIFICATION -->
+
+<section id="directory" class="page hidden">
+  <h2 class="section-title">GCDO Members Directory</h2>
+
+  <div class="card">
+    <div class="form-group">
+      <label>Search Members</label>
+      <input id="directory-search"
+        placeholder="Search by name or Membership ID..."
+        oninput="filterDirectory()">
+    </div>
+
+    <div id="directory-list">
+      <p>Loading members...</p>
+    </div>
+  </div>
+</section>
+
+<section id="verify-membership" class="page hidden">
+  <div class="form-card">
+    <h2 class="section-title">Verify Membership</h2>
+
+    <div class="form-group">
+      <label>Membership ID</label>
+      <input id="verify-membership-id"
+        placeholder="Enter Membership ID">
+    </div>
+
+    <button class="btn btn-primary"
+      onclick="verifyMembership()">
+      Verify Member
+    </button>
+
+    <div id="membership-verification-result"
+      style="margin-top:18px"></div>
+  </div>
+</section>
+
+<script>
+// MEMBER DIRECTORY
+
+let directoryMembers = [];
+
+async function loadMemberDirectory() {
+  const container = document.getElementById('directory-list');
+  container.innerHTML = '<p>Loading directory...</p>';
+
+  const { data, error } = await db.rpc('get_gcdo_members_directory');
+
+  if (error) {
+    container.innerHTML =
+      '<div class="error">' + escapeHTML(error.message) + '</div>';
+    return;
+  }
+
+  directoryMembers = data || [];
+  renderDirectory(directoryMembers);
+}
+
+function renderDirectory(members) {
+  const container = document.getElementById('directory-list');
+
+  if (!members.length) {
+    container.innerHTML = '<p>No members found.</p>';
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Full Name</th>
+            <th>Membership ID</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${members.map(member => `
+            <tr>
+              <td>${escapeHTML(member.full_name || '')}</td>
+              <td>${escapeHTML(member.membership_id || '')}</td>
+              <td>${escapeHTML(member.status || '')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function filterDirectory() {
+  const query = document.getElementById('directory-search')
+    .value.toLowerCase().trim();
+
+  const filtered = directoryMembers.filter(member =>
+    String(member.full_name || '').toLowerCase().includes(query) ||
+    String(member.membership_id || '').toLowerCase().includes(query)
+  );
+
+  renderDirectory(filtered);
+}
+
+// MEMBERSHIP VERIFICATION
+
+async function verifyMembership() {
+  const membershipId = document
+    .getElementById('verify-membership-id')
+    .value.trim();
+
+  const result = document.getElementById(
+    'membership-verification-result'
+  );
+
+  if (!membershipId) {
+    result.innerHTML = '<div class="error">Enter a Membership ID.</div>';
+    return;
+  }
+
+  result.innerHTML = '<p>Verifying membership...</p>';
+
+  const { data, error } = await db.rpc(
+  'verify_gcdo_membership',
+  { p_membership_number: membershipId }
+);
+
+  if (error) {
+    result.innerHTML =
+      '<div class="error">' + escapeHTML(error.message) + '</div>';
+    return;
+  }
+
+  result.innerHTML = `
+    <div class="notice">
+      <h3>Verification Result</h3>
+      <pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+    </div>
+  `;
+
+  result.querySelector('pre').textContent =
+    JSON.stringify(data, null, 2);
+}
+</script>
+
+<!-- PART 6: DONATIONS AND FINANCE -->
+
+<section id="donation-submit" class="page hidden">
+  <div class="form-card">
+    <h2 class="section-title">Make a Donation</h2>
+    <div id="donation-result"></div>
+
+    <div id="donation-bank-details" class="notice">
+      Loading official bank details...
+    </div>
+
+    <form id="donation-form">
+      <div class="form-group">
+        <label>Donor Full Name</label>
+        <input id="donor-name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input id="donor-phone" required>
+      </div>
+
+      <div class="form-group">
+        <label>Donation Amount (₦)</label>
+        <input id="donation-amount" type="number" min="1" required>
+      </div>
+
+      <div class="form-group">
+        <label>Payment Reference</label>
+        <input id="donation-reference" required>
+      </div>
+
+      <div class="form-group">
+        <label>Payment Receipt</label>
+        <input id="donation-receipt" type="file"
+          accept="image/*,.pdf" required>
+      </div>
+
+      <button class="btn btn-primary" type="submit">
+        Submit Donation
+      </button>
+    </form>
+  </div>
+</section>
+
+<section id="finance-admin" class="page hidden">
+  <h2 class="section-title">Finance Management</h2>
+
+  <div class="card">
+    <button class="btn btn-primary"
+      onclick="loadPayments()">
+      Refresh Payments
+    </button>
+  </div>
+
+  <div id="payment-admin-list" class="section">
+    Loading payments...
+  </div>
+</section>
+
+<script>
+// OFFICIAL BANK DETAILS
+
+async function loadOrganizationBankDetails() {
+  const { data, error } = await db
+    .from('organization_settings')
+    .select('*')
+    .eq('setting_key', 'main')
+    .maybeSingle();
+
+  if (error || !data) return;
+
+  const bankHTML = `
+    <h3>Official GCDO Account</h3>
+    <p><strong>Organization:</strong> ${escapeHTML(data.organization_name || '')}</p>
+    <p><strong>Bank:</strong> ${escapeHTML(data.bank_name || '')}</p>
+    <p><strong>Account Name:</strong> ${escapeHTML(data.account_name || '')}</p>
+    <p><strong>Account Number:</strong> ${escapeHTML(data.account_number || '')}</p>
+    <p><strong>Phone:</strong> ${escapeHTML(data.official_phone || '')}</p>
+  `;
+
+  document.getElementById('donation-bank-details').innerHTML = bankHTML;
+
+  document.getElementById('public-bank-details').innerHTML = bankHTML;
+}
+
+// DONATION SUBMISSION
+
+document.getElementById('donation-form')
+.addEventListener('submit', async function(event) {
+  event.preventDefault();
+
+  if (!currentUser) {
+    showPage('login');
+    return;
+  }
+
+  const file = document.getElementById('donation-receipt').files[0];
+
+  if (!file) {
+    displayMessage('donation-result', 'Please select your payment receipt.');
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    displayMessage('donation-result', 'Receipt must not exceed 5MB.');
+    return;
+  }
+
+  const allowedTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'application/pdf'
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    displayMessage('donation-result', 'Unsupported receipt format.');
+    return;
+  }
+
+  displayMessage('donation-result', 'Uploading receipt...', true);
+
+  const extension = file.name.split('.').pop().toLowerCase();
+  const filePath =
+    currentUser.id + '/' + crypto.randomUUID() + '.' + extension;
+
+  const { data: upload, error: uploadError } = await db.storage
+    .from('gcdo-receipts')
+    .upload(filePath, file, {
+      upsert: false
+    });
+
+  if (uploadError) {
+    displayMessage('donation-result', uploadError.message);
+    return;
+  }
+
+  const { error } = await db
+    .from('payment_submissions')
+    .insert({
+      user_id: currentUser.id,
+      full_name: document.getElementById('donor-name').value.trim(),
+      phone: document.getElementById('donor-phone').value.trim(),
+      amount: Number(document.getElementById('donation-amount').value),
+      reference: document.getElementById('donation-reference').value.trim(),
+      receipt_path: upload.path,
+      status: 'pending'
+    });
+
+  if (error) {
+    displayMessage('donation-result', error.message);
+    return;
+  }
+
+  displayMessage(
+    'donation-result',
+    'Donation submission received. Awaiting administrator verification.',
+    true
+  );
+
+  document.getElementById('donation-form').reset();
+});
+
+// ADMIN PAYMENT MANAGEMENT
+
+async function loadPayments() {
+  const allowed = await checkAdminAccess();
+  if (!allowed) return;
+
+  showPage('finance-admin');
+
+  const container = document.getElementById('payment-admin-list');
+  container.innerHTML = '<p>Loading payment submissions...</p>';
+
+  const { data, error } = await db
+    .from('payment_submissions')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    container.innerHTML =
+      '<div class="error">' + escapeHTML(error.message) + '</div>';
+    return;
+  }
+
+  if (!data || !data.length) {
+    container.innerHTML = '<div class="card">No payment submissions.</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+
+  data.forEach(payment => {
+    const card = document.createElement('div');
+    card.className = 'card section';
+
+    card.innerHTML = `
+      <h3>${escapeHTML(payment.full_name || 'Donor')}</h3>
+      <p>Amount: ₦${escapeHTML(payment.amount)}</p>
+      <p>Reference: ${escapeHTML(payment.reference || '')}</p>
+      <p>Status: ${escapeHTML(payment.status || '')}</p>
+      <button class="btn btn-primary">Approve Payment</button>
+      <button class="btn btn-danger">Reject Payment</button>
+    `;
+
+    const buttons = card.querySelectorAll('button');
+
+    buttons[0].onclick = () => reviewPayment(payment.id, 'approved');
+    buttons[1].onclick = () => reviewPayment(payment.id, 'rejected');
+
+    container.appendChild(card);
+  });
+}
+
+// REVIEW PAYMENT USING EXISTING DATABASE FUNCTION
+
+async function reviewPayment(paymentId, decision) {
+  if (!adminVerified) {
+    alert('Administrator access required.');
+    return;
+  }
+
+  const note = prompt('Enter administrator note:') || '';
+
+  if (decision === 'rejected' && !note.trim()) {
+    alert('Please provide a rejection reason.');
+    return;
+  }
+
+  if (!confirm('Confirm payment ' + decision + '?')) return;
+
+  const { data, error } = await db.rpc('review_gcdo_payment', {
+    p_payment_id: paymentId,
+    p_status: decision,
+    p_admin_note: note
+  });
+
+  if (error) {
+    alert('Payment review failed: ' + error.message);
+    return;
+  }
+
+  alert('Payment review completed.');
+  await loadPayments();
+}
+
+loadOrganizationBankDetails();
+</script>
+
+<!-- PART 7: VOLUNTEER MANAGEMENT -->
+
+<section id="volunteer-apply" class="page hidden">
+  <div class="form-card">
+    <h2 class="section-title">Volunteer Application</h2>
+    <div id="volunteer-result"></div>
+
+    <form id="volunteer-form">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="vol-name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input id="vol-phone" required>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="vol-email" type="email" required>
+      </div>
+
+      <div class="form-group">
+        <label>Community</label>
+        <input id="vol-community" required>
+      </div>
+
+      <div class="form-group">
+        <label>Why do you want to volunteer?</label>
+        <textarea id="vol-reason" rows="4" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Photograph (optional)</label>
+        <input id="vol-photo" type="file" accept="image/*">
+      </div>
+
+      <button class="btn btn-primary" type="submit">
+        Submit Volunteer Application
+      </button>
+    </form>
+  </div>
+</section>
+
+<section id="volunteer-admin" class="page hidden">
+  <h2 class="section-title">Volunteer Administration</h2>
+
+  <div class="card">
+    <button class="btn btn-primary"
+      onclick="loadVolunteerApplications()">
+      Refresh Applications
+    </button>
+  </div>
+
+  <div id="volunteer-admin-list" class="section">
+    Loading...
+  </div>
+</section>
+
+<section id="volunteer-directory" class="page hidden">
+  <h2 class="section-title">Volunteer Directory</h2>
+
+  <div id="volunteer-directory-list" class="grid">
+    Loading volunteers...
+  </div>
+</section>
+
+<script>
+// VOLUNTEER APPLICATION
+
+document.getElementById('volunteer-form')
+.addEventListener('submit', async function(event) {
+  event.preventDefault();
+
+  if (!currentUser) {
+    showPage('login');
+    return;
+  }
+
+  const photo = document.getElementById('vol-photo').files[0];
+  let photoPath = null;
+
+  displayMessage('volunteer-result', 'Submitting application...', true);
+
+  if (photo) {
+    if (!photo.type.startsWith('image/') ||
+        photo.size > 5 * 1024 * 1024) {
+      displayMessage('volunteer-result', 'Choose a valid image up to 5MB.');
+      return;
+    }
+
+    const path = currentUser.id + '/' + crypto.randomUUID() + '.' +
+      photo.name.split('.').pop().toLowerCase();
+
+    const { data, error } = await db.storage
+      .from('gcdo-volunteer-photos')
+      .upload(path, photo);
+
+    if (error) {
+      displayMessage('volunteer-result', error.message);
+      return;
+    }
+
+    photoPath = data.path;
+  }
+
+  const { error } = await db
+    .from('volunteer_applications')
+    .insert({
+      user_id: currentUser.id,
+      full_name: document.getElementById('vol-name').value.trim(),
+      phone: document.getElementById('vol-phone').value.trim(),
+      email: document.getElementById('vol-email').value.trim(),
+      community: document.getElementById('vol-community').value.trim(),
+      reason: document.getElementById('vol-reason').value.trim(),
+      photo_path: photoPath,
+      status: 'pending'
+    });
+
+  if (error) {
+    displayMessage('volunteer-result', error.message);
+    return;
+  }
+
+  displayMessage(
+    'volunteer-result',
+    'Volunteer application submitted successfully. Await administrator approval.',
+    true
+  );
+
+  document.getElementById('volunteer-form').reset();
+});
+
+// ADMINISTRATOR: LOAD APPLICATIONS
+
+async function loadVolunteerApplications() {
+  const allowed = await checkAdminAccess();
+  if (!allowed) return;
+
+  showPage('volunteer-admin');
+
+  const container = document.getElementById('volunteer-admin-list');
+  container.innerHTML = '<p>Loading applications...</p>';
+
+  const { data, error } = await db
+    .from('volunteer_applications')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    container.innerHTML =
+      '<div class="error">' + escapeHTML(error.message) + '</div>';
+    return;
+  }
+
+  if (!data || !data.length) {
+    container.innerHTML = '<div class="card">No volunteer applications.</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+
+  data.forEach(application => {
+    const card = document.createElement('div');
+    card.className = 'card section';
+
+    card.innerHTML = `
+      <h3>${escapeHTML(application.full_name)}</h3>
+      <p>Phone: ${escapeHTML(application.phone)}</p>
+      <p>Email: ${escapeHTML(application.email)}</p>
+      <p>Community: ${escapeHTML(application.community)}</p>
+      <p>Status: ${escapeHTML(application.status)}</p>
+    `;
+
+    if (application.status === 'pending') {
+      const idInput = document.createElement('input');
+      idInput.placeholder = 'Assign Volunteer ID';
+      idInput.style.cssText =
+        'width:100%;padding:12px;margin:10px 0;';
+
+      const noteInput = document.createElement('input');
+      noteInput.placeholder = 'Administrator note';
+      noteInput.style.cssText =
+        'width:100%;padding:12px;margin:10px 0;';
+
+      const approve = document.createElement('button');
+      approve.className = 'btn btn-primary';
+      approve.textContent = 'Approve';
+      approve.onclick = () =>
+        approveVolunteer(application.id, idInput.value, noteInput.value);
+
+      const reject = document.createElement('button');
+      reject.className = 'btn btn-danger';
+      reject.textContent = 'Reject';
+      reject.style.marginLeft = '8px';
+      reject.onclick = () =>
+        rejectVolunteer(application.id);
+
+      card.append(idInput, noteInput, approve, reject);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+// APPROVE VOLUNTEER
+
+async function approveVolunteer(applicationId, volunteerId, note) {
+  if (!adminVerified) return;
+
+  if (!volunteerId.trim()) {
+    alert('Please enter a Volunteer ID.');
+    return;
+  }
+
+  if (!confirm('Approve this volunteer?')) return;
+
+  const { data, error } = await db.rpc('approve_gcdo_volunteer', {
+    p_application_id: applicationId,
+    p_volunteer_id: volunteerId.trim(),
+    p_admin_note: note || ''
+  });
+
+  if (error) {
+    alert('Approval failed: ' + error.message);
+    return;
+  }
+
+  alert('Volunteer approved. ID: ' + data);
+  await loadVolunteerApplications();
+}
+
+// REJECT VOLUNTEER
+
+async function rejectVolunteer(applicationId) {
+  if (!adminVerified) return;
+
+  const reason = prompt('Enter rejection reason:');
+
+  if (!reason || !reason.trim()) {
+    alert('A rejection reason is required.');
+    return;
+  }
+
+  if (!confirm('Reject this application?')) return;
+
+  const { error } = await db.rpc('reject_gcdo_volunteer', {
+    p_application_id: applicationId,
+    p_admin_note: reason.trim()
+  });
+
+  if (error) {
+    alert('Rejection failed: ' + error.message);
+    return;
+  }
+
+  alert('Volunteer application rejected.');
+  await loadVolunteerApplications();
+}
+
+// VOLUNTEER DIRECTORY
+
+async function loadVolunteerDirectory() {
+  const container = document.getElementById('volunteer-directory-list');
+
+  const { data, error } = await db
+    .from('volunteers')
+    .select('volunteer_id,full_name,community,status')
+    .eq('status', 'active')
+    .order('full_name');
+
+  if (error) {
+    container.textContent = error.message;
+    return;
+  }
+
+  container.innerHTML = '';
+
+  (data || []).forEach(volunteer => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    card.innerHTML = `
+      <h3>${escapeHTML(volunteer.full_name)}</h3>
+      <p>ID: ${escapeHTML(volunteer.volunteer_id)}</p>
+      <p>Community: ${escapeHTML(volunteer.community)}</p>
+      <p>Status: Active</p>
+    `;
+
+    container.appendChild(card);
+  });
+
+  if (!data || !data.length) {
+    container.textContent = 'No active volunteers found.';
+  }
+}
+</script>
+
+<!-- PART 8: PROJECTS AND PROGRAMMES -->
+
+<section id="projects-admin" class="page hidden">
+  <h2 class="section-title">Project Management</h2>
+
+  <div class="form-card">
+    <h3>Create New Project</h3>
+    <div id="project-result"></div>
+
+    <form id="project-form">
+      <div class="form-group">
+        <label>Project Title</label>
+        <input id="project-title" required>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="project-description" rows="4" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Location</label>
+        <input id="project-location" required>
+      </div>
+
+      <div class="form-group">
+        <label>Project Status</label>
+        <select id="project-status">
+          <option value="planned">Planned</option>
+          <option value="ongoing">Ongoing</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" type="submit">
+        Create Project
+      </button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h3 class="section-title">Existing Projects</h3>
+    <div id="admin-project-list"></div>
+  </div>
+</section>
+
+<section id="announcements-admin" class="page hidden">
+  <h2 class="section-title">Programme Updates and Announcements</h2>
+
+  <div class="form-card">
+    <div id="announcement-result"></div>
+
+    <form id="announcement-form">
+      <div class="form-group">
+        <label>Announcement Title</label>
+        <input id="announcement-title" required>
+      </div>
+
+      <div class="form-group">
+        <label>Announcement Details</label>
+        <textarea id="announcement-content" rows="5" required></textarea>
+      </div>
+
+      <button class="btn btn-primary" type="submit">
+        Publish Announcement
+      </button>
+    </form>
+  </div>
+</section>
+
+<script>
+// CREATE PROJECT
+
+document.getElementById('project-form')
+.addEventListener('submit', async function(event) {
+  event.preventDefault();
+
+  const allowed = await checkAdminAccess();
+  if (!allowed) return;
+
+  const project = {
+    title: document.getElementById('project-title').value.trim(),
+    description: document.getElementById('project-description').value.trim(),
+    location: document.getElementById('project-location').value.trim(),
+    status: document.getElementById('project-status').value
+  };
+
+  const { error } = await db
+    .from('projects')
+    .insert(project);
+
+  if (error) {
+    displayMessage('project-result', error.message);
+    return;
+  }
+
+  displayMessage('project-result', 'Project created successfully.', true);
+  document.getElementById('project-form').reset();
+
+  await loadAdminProjects();
+  await loadPublicProgrammes();
+});
+
+// LOAD ADMIN PROJECTS
+
+async function loadAdminProjects() {
+  const allowed = await checkAdminAccess();
+  if (!allowed) return;
+
+  const container = document.getElementById('admin-project-list');
+
+  const { data, error } = await db
+    .from('projects')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    container.textContent = error.message;
+    return;
+  }
+
+  container.innerHTML = '';
+
+  (data || []).forEach(project => {
+    const card = document.createElement('div');
+    card.className = 'card section';
+
+    card.innerHTML = `
+      <h3>${escapeHTML(project.title)}</h3>
+      <p>${escapeHTML(project.description)}</p>
+      <p>Location: ${escapeHTML(project.location)}</p>
+      <p>Status: ${escapeHTML(project.status)}</p>
+      <button class="btn btn-danger">Delete Project</button>
+    `;
+
+    card.querySelector('button').onclick = () =>
+      deleteProject(project.id);
+
+    container.appendChild(card);
+  });
+}
+
+// DELETE PROJECT
+
+async function deleteProject(projectId) {
+  if (!adminVerified) return;
+
+  if (!confirm('Are you sure you want to delete this project?')) return;
+
+  const { error } = await db
+    .from('projects')
+    .delete()
+    .eq('id', projectId);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert('Project deleted.');
+  await loadAdminProjects();
+  await loadPublicProgrammes();
+}
+
+// PUBLISH ANNOUNCEMENT
+
+document.getElementById('announcement-form')
+.addEventListener('submit', async function(event) {
+  event.preventDefault();
+
+  const allowed = await checkAdminAccess();
+  if (!allowed) return;
+
+  const { error } = await db
+    .from('programme_updates')
+    .insert({
+      title: document.getElementById('announcement-title').value.trim(),
+      content: document.getElementById('announcement-content').value.trim()
+    });
+
+  if (error) {
+    displayMessage('announcement-result', error.message);
+    return;
+  }
+
+  displayMessage(
+    'announcement-result',
+    'Announcement published successfully.',
+    true
+  );
+
+  document.getElementById('announcement-form').reset();
+  await loadPublicProgrammes();
+});
+
+// PUBLIC PROGRAMME UPDATES
+
+async function loadPublicProgrammes() {
+  const container = document.getElementById('public-programmes');
+
+  const [projects, updates] = await Promise.all([
+    db.from('projects')
+      .select('*')
+      .order('created_at', { ascending: false }),
+
+    db.from('programme_updates')
+      .select('*')
+      .order('created_at', { ascending: false })
+  ]);
+
+  if (projects.error || updates.error) {
+    container.textContent = 'Unable to load programme information.';
+    return;
+  }
+
+  container.innerHTML = '';
+
+  [...(projects.data || []), ...(updates.data || [])]
+    .forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      card.innerHTML = `
+        <h3>${escapeHTML(item.title)}</h3>
+        <p>${escapeHTML(item.description || item.content || '')}</p>
+        <p>${escapeHTML(item.location || '')}</p>
+        <small>${escapeHTML(item.status || 'Announcement')}</small>
+      `;
+
+      container.appendChild(card);
+    });
+
+  if (!container.children.length) {
+    container.innerHTML = '<div class="card">No programmes or updates published yet.</div>';
+  }
+}
+</script>
+
+<!-- PART 9: NAVIGATION AND CONTACT MESSAGES -->
+
+<section id="admin-tools" class="page hidden">
+  <h2 class="section-title">GCDO Administration Centre</h2>
+  <p>Choose an administrative section.</p>
+
+  <div class="grid">
+    <button class="btn btn-primary" onclick="openAdminPage('admin-dashboard')">Membership Applications</button>
+    <button class="btn btn-primary" onclick="openAdminPage('finance-admin')">Donation Records</button>
+    <button class="btn btn-primary" onclick="openAdminPage('volunteer-admin')">Volunteer Applications</button>
+    <button class="btn btn-primary" onclick="openAdminPage('volunteer-directory')">Volunteer Directory</button>
+    <button class="btn btn-primary" onclick="openAdminPage('projects-admin')">Project Management</button>
+    <button class="btn btn-primary" onclick="openAdminPage('announcements-admin')">Publish Announcements</button>
+    <button class="btn btn-primary" onclick="openAdminPage('directory')">Members Directory</button>
+  </div>
+</section>
+
+<section id="volunteer-apply" class="page hidden">
+  <h2 class="section-title">Volunteer Application</h2>
+  <p>Please log in or create an account before applying to volunteer.</p>
+  <button class="btn btn-primary" onclick="showPage('login')">Login</button>
+  <button class="btn btn-secondary" onclick="showPage('register')">Create Account</button>
+</section>
+
+<script>
+// ADMIN PAGE NAVIGATION
+
+async function openAdminPage(page) {
+  const allowed = await checkAdminAccess();
+  if (!allowed) return;
+
+  showPage(page);
+
+  if (page === 'admin-dashboard') loadAdminApplications();
+  if (page === 'finance-admin') loadPayments();
+  if (page === 'volunteer-admin') loadVolunteerApplications();
+  if (page === 'volunteer-directory') loadVolunteerDirectory();
+  if (page === 'projects-admin') loadAdminProjects();
+  if (page === 'directory') loadMembersDirectory();
+}
+
+// ADD PUBLIC PROGRAMME DISPLAY AREA
+
+(function() {
+  const section = document.getElementById('programmes');
+
+  if (section && !document.getElementById('public-programmes')) {
+    const container = document.createElement('div');
+    container.id = 'public-programmes';
+    container.className = 'section';
+    section.appendChild(container);
+  }
+})();
+
+// LOAD PROGRAMMES WHEN VISITORS OPEN THE PAGE
+
+const originalShowPage = showPage;
+
+showPage = function(page) {
+  originalShowPage(page);
+
+  if (page === 'programmes') {
+    loadPublicProgrammes();
+  }
+};
+
+// CONTACT FORM SUBMISSION
+
+const contactForm = document.getElementById('contact-form');
+
+if (contactForm) {
+  contactForm.addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const message = {
+      name: document.getElementById('contact-name').value.trim(),
+      email: document.getElementById('contact-email').value.trim(),
+      subject: document.getElementById('contact-subject').value.trim(),
+      message: document.getElementById('contact-message').value.trim()
+    };
+
+    const { error } = await db
+      .from('contact_messages')
+      .insert(message);
+
+    if (error) {
+      alert('Message could not be sent: ' + error.message);
+      return;
+    }
+
+    alert('Your message has been sent successfully.');
+    contactForm.reset();
+  });
+}
+
+// ADD QUICK ACCESS LINKS TO PUBLIC VOLUNTEER PAGE
+
+(function() {
+  const section = document.getElementById('volunteer');
+
+  if (section) {
+    const button = document.createElement('button');
+    button.className = 'btn btn-primary';
+    button.textContent = 'Apply to Volunteer';
+    button.onclick = () => showPage('volunteer-apply');
+    section.appendChild(button);
+  }
+})();
+</script>
+
+<!-- PART 10: FINAL CONNECTIONS -->
+
+<script>
+// SAFE MESSAGE DISPLAY
+
+function displayMessage(elementId, message, success = false) {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+
+  element.textContent = message;
+  element.style.color = success ? 'green' : 'red';
+}
+
+// SAFE HTML TEXT
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  })[character]);
+}
+
+// ADD QUICK ACCESS BUTTONS
+
+(function() {
+  const nav = document.querySelector('nav');
+
+  if (nav) {
+    const adminButton = document.createElement('button');
+    adminButton.className = 'btn btn-primary';
+    adminButton.textContent = 'Admin Centre';
+    adminButton.onclick = async () => {
+      const allowed = await checkAdminAccess();
+      if (allowed) showPage('admin-tools');
+    };
+    nav.appendChild(adminButton);
+  }
+
+  const donateSection = document.getElementById('donate');
+
+  if (donateSection) {
+    const donateButton = document.createElement('button');
+    donateButton.className = 'btn btn-primary';
+    donateButton.textContent = 'Submit Donation Receipt';
+    donateButton.onclick = () => {
+      if (!currentUser) {
+        alert('Please log in before submitting your donation receipt.');
+        showPage('login');
+        return;
+      }
+      showPage('donation-submit');
+    };
+    donateSection.appendChild(donateButton);
+  }
+})();
+
+// INITIAL PUBLIC PROGRAMME LOAD
+
+document.addEventListener('DOMContentLoaded', function() {
+  loadPublicProgrammes();
+});
+</script>
+
+</body>
+</html>
