@@ -448,7 +448,29 @@ async function downloadCertificate(number,name,programme,date){const {jsPDF}=win
 async function loadAdminProjectsAndAssignments(){await loadAdminProjects();await loadAdminAssignments()}
 async function loadSettingsForm(){const {data,error}=await db.from("organization_settings").select("*").eq("setting_key","main").maybeSingle();if(error||!data)return;for(const [id,k] of Object.entries({setOrg:"organization_name",setBank:"bank_name",setAccountName:"account_name",setAccountNumber:"account_number",setPhone:"official_phone",setEmail:"official_email",setAddress:"official_address"}))$(id).value=data[k]||""}
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();const row={setting_key:"main",organization_name:$("setOrg").value.trim(),bank_name:$("setBank").value.trim(),account_name:$("setAccountName").value.trim(),account_number:$("setAccountNumber").value.trim(),official_phone:$("setPhone").value.trim(),official_email:$("setEmail").value.trim(),official_address:$("setAddress").value.trim(),updated_by:currentUser.id,updated_at:new Date().toISOString()};const {error}=await db.from("organization_settings").upsert(row,{onConflict:"setting_key"});if(error)msg("settingsMessage",error.message,true);else{msg("settingsMessage","Official bank details saved.");await loadBankDetails();await loadBankDetails("memberBankDetails")}})
-async function loadAdminStatus(){const {data,error}=await db.from("membership_cards").select("id,membership_number,member_status,user_id,application_id").order("issued_at",{ascending:false});if(error){$("statusMemberList").textContent=error.message;return}
+
+async function loadAdminStatus() {
+  const { data, error } = await db.rpc(
+    "get_gcdo_membership_status_list"
+  );
+
+  if (error) {
+    $("statusMemberList").textContent = error.message;
+    return;
+  }
+
+  $("statusMemberList").innerHTML = (data || []).map(c => `
+    <div class="card">
+      <b>${esc(c.membership_number)}</b>
+      — ${badge(c.member_status)}
+      <button class="btn secondary"
+        onclick="changeMemberStatus('${c.id}','${c.member_status}')">
+        Change status
+      </button>
+    </div>
+  `).join("");
+}
+ 
  $("statusMemberList").innerHTML=(data||[]).map(c=>`<div class="card"><b>${esc(c.membership_number)}</b> — ${badge(c.member_status)}<button class="btn secondary" onclick="changeMemberStatus('${c.id}','${c.member_status}')">Change status</button></div>`).join("")}
 async function changeMemberStatus(id,old){const status=prompt("Enter exact status: Active, Inactive, Suspended, Under Review or Expelled",old);if(!status)return;const allowed=["Active","Inactive","Suspended","Under Review","Expelled"];if(!allowed.includes(status))return alert("Use one of the exact listed statuses.");const reason=prompt("Enter reason for this status change:");if(reason===null||!reason.trim())return alert("A reason is required.");const review=prompt("Review date (optional, YYYY-MM-DD):")||null;const expiry=prompt("Expiry date (optional, YYYY-MM-DD):")||null;const {error}=await db.rpc("change_gcdo_membership_status",{p_membership_card_id:id,p_new_status:status,p_reason:reason,p_effective_at:new Date().toISOString(),p_review_at:review?new Date(review).toISOString():null,p_expires_at:expiry?new Date(expiry).toISOString():null,p_related_case_id:null});if(error)msg("adminMessage",error.message,true);else msg("adminMessage","Member status updated and history recorded.");await loadAdminStatus()}
 async function verifyCode(type,code){let fn,arg;if(type==="membership"){fn="verify_gcdo_membership";arg={p_membership_number:code}}else if(type==="volunteer"){fn="verify_gcdo_volunteer";arg={p_volunteer_id:code}}else{fn="verify_gcdo_certificate";arg={p_certificate_number:code}}
